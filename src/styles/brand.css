@@ -1,0 +1,28 @@
+/*
+ * Brand layer (`fw-brand`, above every theme). The host opts in with `data-brand` on <html> and supplies inputs:
+ *
+ *   --brand-accent           decorative brand tone (rings, dots)
+ *   --brand-accent-ink-light accent text/fill color with AA contrast in the LIGHT mode of every theme
+ *   --brand-accent-ink-dark  accent text/fill color with AA contrast in the DARK mode of every theme
+ *   --brand-logo             url(...) of the logo (a hook; no component reads it yet)
+ *
+ * A missing input falls back to the active theme's own value (`--theme-accent`, `--theme-accent-ink`). A brand may
+ * override ONLY `--accent` and `--accent-ink`; scripts/contrast.test.mjs fails if this file declares anything else.
+ * The brand owner is responsible for the AA contrast of the ink colors they supply.
+ */
+
+:root[data-brand] {
+  --accent: var(--brand-accent, var(--theme-accent));
+  --accent-ink: var(--brand-accent-ink-light, var(--theme-accent-ink));
+}
+
+:root[data-brand][data-mode="dark"] {
+  --accent-ink: var(--brand-accent-ink-dark, var(--theme-accent-ink));
+}
+
+/* Hosts that set no `data-mode` ("System") follow the operating system, like the themes do. */
+@media (prefers-color-scheme: dark) {
+  :root[data-brand]:not([data-mode]) {
+    --accent-ink: var(--brand-accent-ink-dark, var(--theme-accent-ink));
+  }
+}

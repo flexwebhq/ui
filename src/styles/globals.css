@@ -1,0 +1,106 @@
+/*
+ * Entry stylesheet: Tailwind v4 plus the Flexweb tokens (layer `fw-theme`) and the brand layer (`fw-brand`). The Tailwind theme only points at the tokens in
+ * tokens.css, so utilities such as `bg-surface`, `text-ink-2` or `rounded-md` always follow the active theme.
+ */
+@layer fw-theme, fw-brand;
+@import "tailwindcss";
+@import "./tokens.css" layer(fw-theme);
+@import "./themes/index.css" layer(fw-theme);
+@import "./brand.css" layer(fw-brand);
+
+/* `dark:` follows the mode (`data-mode="dark"` on <html>), whatever the theme family. */
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
+
+@theme inline {
+  /* Flexweb tokens */
+  --color-page: var(--page);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-inset: var(--inset);
+  --color-hover: var(--hover);
+  --color-hover-2: var(--hover-2);
+  --color-field: var(--field);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-accent-bg: var(--accent-bg);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-bad: var(--bad);
+  --color-bad-bg: var(--bad-bg);
+
+  /* shadcn/ui aliases, so components added with the shadcn CLI render with Flexweb tokens */
+  --color-background: var(--page);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--accent-ink);
+  --color-primary-foreground: var(--on-accent);
+  --color-secondary: var(--field);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--inset);
+  --color-muted-foreground: var(--ink-2);
+  --color-destructive: var(--bad);
+  --color-border: var(--line);
+  --color-input: var(--line);
+
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
+
+  --text-xs: var(--size-xs);
+  --text-sm: var(--size-sm);
+  --text-base: var(--size-base);
+  --text-lg: var(--size-lg);
+  --text-xl: var(--size-xl);
+  --text-2xl: var(--size-2xl);
+  --text-3xl: var(--size-3xl);
+
+  --spacing: var(--space);
+
+  --radius-sm: var(--corner-sm);
+  --radius-md: var(--corner-md);
+  --radius-xl: var(--corner-xl);
+
+  --shadow-ring: var(--ring);
+  --shadow-soft: var(--shadow);
+
+  --default-transition-duration: var(--duration);
+  --default-transition-timing-function: var(--easing);
+}
+
+@layer base {
+  html {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-size: var(--size-base);
+    line-height: var(--line-normal);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

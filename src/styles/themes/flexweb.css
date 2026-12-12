@@ -1,0 +1,110 @@
+/*
+ * Theme family "Flexweb": one light palette and one dark palette (no variants). The family is `data-theme="flexweb"`
+ * on <html>, the mode is `data-mode="light|dark"`; every palette defines the same set of color tokens (the semantic
+ * contract, enforced by scripts/contrast.test.mjs). The accent is declared as `--theme-accent` /
+ * `--theme-accent-ink`: tokens.css maps them to `--accent` / `--accent-ink`, which the brand layer may override.
+ *
+ * Flexweb is also the default family: a host that sets no `data-theme` gets it. Without `data-mode` ("System") the
+ * operating system's preference picks the palette, so the dark values are written twice (data attribute and media
+ * query); the contrast test fails if they drift.
+ */
+
+:root,
+:root[data-theme="flexweb"] {
+  color-scheme: light;
+
+  /* Backgrounds */
+  --page: oklch(98.5% 0.001 286.376);
+  --canvas: oklch(96.1% 0.002 247.84);
+  --surface: oklch(100% 0 0);
+  --inset: oklch(97.9% 0.002 247.839);
+  --hover: oklch(97% 0.002 247.839);
+  --hover-2: oklch(93.3% 0.003 247.86);
+  --field: oklch(96.1% 0.001 286.375);
+  --line: oklch(94.6% 0.003 264.542);
+
+  /* Text */
+  --ink: oklch(24.7% 0.006 258.361);
+  --ink-2: oklch(50.6% 0.01 264.477);
+  --ink-3: oklch(54.1% 0.01 264.484);
+
+  /* Accent */
+  --theme-accent: oklch(62.6% 0.205 254.947);
+  --theme-accent-ink: oklch(50% 0.2 255);
+  --on-accent: oklch(100% 0 0);
+  --accent-bg: oklch(95.5% 0.03 255);
+
+  /* Status */
+  --ok: oklch(40% 0.12 150);
+  --ok-bg: oklch(95% 0.04 150);
+  --bad: oklch(45% 0.17 25);
+  --bad-bg: oklch(95% 0.03 25);
+
+  /* Elevation */
+  --ring: 0 0 0 1px #0000000d;
+  --shadow: 0 18px 47px #00000008, 0 7.5px 19px #00000005, 0 4px 10.5px #00000005;
+}
+
+:root:not([data-theme])[data-mode="dark"],
+:root[data-theme="flexweb"][data-mode="dark"] {
+  color-scheme: dark;
+
+  --page: oklch(20.9% 0.004 264.477);
+  --canvas: oklch(23.1% 0.004 264.487);
+  --surface: oklch(26% 0.006 271.191);
+  --inset: oklch(24.3% 0.004 264.492);
+  --hover: oklch(28.9% 0.006 271.22);
+  --hover-2: oklch(31.8% 0.007 274.747);
+  --field: oklch(29.3% 0.006 271.223);
+  --line: oklch(30.8% 0.006 258.354);
+
+  --ink: oklch(96.4% 0.002 247.839);
+  --ink-2: oklch(73.1% 0.008 260.731);
+  --ink-3: oklch(69.5% 0.009 264.505);
+
+  --theme-accent: oklch(68% 0.173 253.301);
+  --theme-accent-ink: oklch(68% 0.173 253.301);
+  --on-accent: oklch(20.9% 0.004 264.477);
+  --accent-bg: oklch(30% 0.06 254);
+
+  --ok: oklch(80% 0.15 150);
+  --ok-bg: oklch(30% 0.06 150);
+  --bad: oklch(80% 0.12 25);
+  --bad-bg: oklch(30% 0.07 25);
+
+  --ring: 0 0 0 1px #ffffff2e;
+  --shadow: 0 18px 47px #00000040, 0 7.5px 19px #00000030, 0 4px 10.5px #00000030;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]):not([data-mode]),
+  :root[data-theme="flexweb"]:not([data-mode]) {
+    color-scheme: dark;
+
+    --page: oklch(20.9% 0.004 264.477);
+    --canvas: oklch(23.1% 0.004 264.487);
+    --surface: oklch(26% 0.006 271.191);
+    --inset: oklch(24.3% 0.004 264.492);
+    --hover: oklch(28.9% 0.006 271.22);
+    --hover-2: oklch(31.8% 0.007 274.747);
+    --field: oklch(29.3% 0.006 271.223);
+    --line: oklch(30.8% 0.006 258.354);
+
+    --ink: oklch(96.4% 0.002 247.839);
+    --ink-2: oklch(73.1% 0.008 260.731);
+    --ink-3: oklch(69.5% 0.009 264.505);
+
+    --theme-accent: oklch(68% 0.173 253.301);
+    --theme-accent-ink: oklch(68% 0.173 253.301);
+    --on-accent: oklch(20.9% 0.004 264.477);
+    --accent-bg: oklch(30% 0.06 254);
+
+    --ok: oklch(80% 0.15 150);
+    --ok-bg: oklch(30% 0.06 150);
+    --bad: oklch(80% 0.12 25);
+    --bad-bg: oklch(30% 0.07 25);
+
+    --ring: 0 0 0 1px #ffffff2e;
+    --shadow: 0 18px 47px #00000040, 0 7.5px 19px #00000030, 0 4px 10.5px #00000030;
+  }
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "id": "flexweb",
+    "name": "Flexweb",
+    "file": "flexweb.css",
+    "modes": {
+      "light": [{ "id": "light", "name": "Light" }],
+      "dark": [{ "id": "dark", "name": "Dark" }]
+    }
+  }
+]

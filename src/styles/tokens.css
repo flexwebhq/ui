@@ -1,0 +1,68 @@
+/*
+ * Flexweb design tokens: the single source of colors, type, spacing, radius, shadows and motion for the panel and
+ * for sites. Components use these custom properties (directly or through the Tailwind theme in globals.css), never
+ * raw color values.
+ *
+ * Two layers in the CSS cascade (declared in globals.css: `@layer fw-theme, fw-brand;`):
+ * 1. `fw-theme`: this file plus every theme family in themes/ (see themes/README.md and themes/themes.json). The host
+ *    sets two independent attributes on <html>: `data-theme="<family>"` (default `flexweb`) and
+ *    `data-mode="light|dark"` (absent = follow the operating system), plus `data-variant="<palette>"` only for a
+ *    family with several palettes in one mode.
+ * 2. `fw-brand`: brand.css. A company brand may override ONLY `--accent` and `--accent-ink` (and `--brand-logo`),
+ *    and only when the host sets `data-brand` on <html>. It sits above every theme, so any theme family takes it.
+ *
+ * Tones come from beautifului.dev (panel brief v2). Contrast rules (checked by scripts/contrast.test.mjs for every
+ * palette in the registry):
+ * - `--accent` is a brand tone for decoration only (rings, dots). Accent-colored text and solid accent fills use
+ *   `--accent-ink`, which meets WCAG AA in every palette.
+ * - `--ink-3` is for page, surface and inset backgrounds only (it is borderline on canvas and field in light).
+ *
+ * Adding a theme family (issue #2): one CSS file in themes/ with one block per palette that defines every semantic
+ * color token (copy themes/flexweb.css) plus one entry in themes/themes.json and one @import in themes/index.css.
+ */
+
+/* The accent that components read. A theme declares `--theme-accent*`; a brand may replace these two. */
+:root {
+  --accent: var(--theme-accent);
+  --accent-ink: var(--theme-accent-ink);
+
+  --brand-logo: none; /* hook for a brand logo: `url(...)`; no component reads it yet */
+}
+
+/* Theme-independent tokens. Names avoid Tailwind's theme namespaces (--text-*, --radius-*, --font-*) so the
+   Tailwind theme in globals.css can point at them without a cycle. */
+:root {
+  /* Type */
+  --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --size-xs: 0.75rem;
+  --size-sm: 0.8125rem;
+  --size-base: 0.875rem;
+  --size-lg: 1rem;
+  --size-xl: 1.25rem;
+  --size-2xl: 1.5rem;
+  --size-3xl: 1.875rem;
+  --line-tight: 1.25;
+  --line-normal: 1.5;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Spacing: a 4px grid (Tailwind multiplies this base: p-2 = 8px) */
+  --space: 0.25rem;
+
+  /* Radius */
+  --corner-sm: 0.25rem;
+  --corner-md: 0.375rem;
+  --corner-xl: 0.75rem;
+
+  /* Motion */
+  --duration: 0.15s;
+  --easing: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration: 0s;
+  }
+}
