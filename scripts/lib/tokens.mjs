@@ -1,29 +1,52 @@
-// Reads the color tokens of src/styles/tokens.css and computes WCAG 2 contrast ratios.
-// Pure functions, no dependencies: used by scripts/contrast.test.mjs.
+// Reads the theme registry (src/styles/themes/themes.json) and the color tokens of every theme file, and computes
+// WCAG 2 contrast ratios. Pure functions, no dependencies: used by scripts/contrast.test.mjs.
 
 import { readFileSync } from "node:fs";
 
-export const TOKENS_CSS = new URL("../../src/styles/tokens.css", import.meta.url);
+export const STYLES = new URL("../../src/styles/", import.meta.url);
+export const BRAND_CSS = new URL("brand.css", STYLES);
 
-/** The declarations (`--name: value`) of the first rule whose selector starts with `selector`. */
+/** The theme registry: `{ id, family, variant, scheme, file }` per theme. */
+export function registry() {
+  return JSON.parse(readFileSync(new URL("themes/themes.json", STYLES), "utf8"));
+}
+
+const withoutComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+
+/** The declarations (`--name: value`) of the first rule whose selector contains `selector`. */
 export function block(css, selector) {
-  const start = css.indexOf(selector);
+  const clean = withoutComments(css);
+  const start = clean.indexOf(selector);
   if (start === -1) throw new Error(`selector not found: ${selector}`);
-  const open = css.indexOf("{", start);
-  const close = css.indexOf("}", open);
-  const body = css.slice(open + 1, close).replace(/\/\*[\s\S]*?\*\//g, "");
+  const open = clean.indexOf("{", start);
+  const close = clean.indexOf("}", open);
   const tokens = {};
-  for (const [, name, value] of body.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) tokens[name] = value.trim();
+  for (const [, name, value] of clean.slice(open + 1, close).matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) tokens[name] = value.trim();
   return tokens;
 }
 
-/** Light, dark (data attribute) and dark (prefers-color-scheme) token sets. */
-export function themes(css = readFileSync(TOKENS_CSS, "utf8")) {
-  return {
-    light: block(css, ':root,\n:root[data-theme="light"]'),
-    dark: block(css, ':root[data-theme="dark"]'),
-    darkMedia: block(css, ':root:not([data-theme="light"])'),
-  };
+/** A theme declares its accent as `--theme-accent*`; the semantic names are `accent` and `accent-ink`. */
+function semantic(tokens) {
+  const renamed = {};
+  for (const [name, value] of Object.entries(tokens)) renamed[name.replace(/^theme-(accent)/, "$1")] = value;
+  return renamed;
+}
+
+/** The semantic color tokens of a registry entry: its `[data-theme="<id>"]` block in its file. */
+export function themeTokens(entry) {
+  const css = readFileSync(new URL(`themes/${entry.file}`, STYLES), "utf8");
+  return semantic(block(css, `[data-theme="${entry.id}"]`));
+}
+
+/** The dark tokens a theme file declares for hosts that set no `data-theme` (prefers-color-scheme). */
+export function darkMediaTokens(entry) {
+  const css = readFileSync(new URL(`themes/${entry.file}`, STYLES), "utf8");
+  return semantic(block(css, ":root:not([data-theme])"));
+}
+
+/** Names of the custom properties declared anywhere in a stylesheet. */
+export function declaredNames(css) {
+  return [...new Set([...withoutComments(css).matchAll(/(--[\w-]+)\s*:/g)].map(([, name]) => name))];
 }
 
 /** `oklch(L% C H)` to linear-light sRGB, clamped to the gamut. */

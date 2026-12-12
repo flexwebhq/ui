@@ -9,17 +9,33 @@ npm ci
 npm run storybook          # http://localhost:6006
 ```
 
-Use the toolbar to switch the theme (light / dark) and the demo language (Español / English). Every story must look
-right and pass the a11y panel in both themes.
+Use the toolbar to switch the theme (light / dark), the **Content** language (Español / English) and the viewport.
+Every story must look right and pass the a11y panel in both themes.
+
+- **Content** is the language of the component demo copy only. Storybook's UI and every docs page, including the
+  00 Foundations pages, are English.
+- **Viewports** (toolbar, with the rotate button for landscape): Mobile (iPhone SE 375×667, iPhone 15 393×852,
+  iPhone 15 Pro Max 430×932, Pixel 8 412×915, Galaxy S24 360×780), Tablet (iPad Mini 768×1024, iPad Air 820×1180,
+  iPad Pro 12.9" 1024×1366, Galaxy Tab S9 800×1280) and Desktop (1280×800, 1366×768, 1440×900, 1536×864, 1920×1080,
+  2560×1440). The default is the full preview area.
+
+## Themes and brand
+
+Themes are token sets registered in `src/styles/themes/themes.json`; adding one is a CSS file with a
+`[data-theme="<id>"]` block that defines every semantic token, one registry entry and one `@import` in
+`src/styles/themes/index.css`. The toolbar, the `dark:` variant, the contrast test and the a11y run pick it up from the
+registry. A company brand sits in a second cascade layer (`fw-brand`, `src/styles/brand.css`) and may override only
+`--accent` and `--accent-ink` (plus a `--brand-logo` hook) when the host sets `data-brand`. Details:
+`src/styles/themes/README.md`.
 
 ## Checks (the same ones CI runs)
 
 ```sh
 npm run lint
 npm run typecheck
-npm test                   # token contrast, WCAG AA in light and dark
+npm test                   # token contrast, WCAG AA in every registered theme
 npm run build-storybook    # writes storybook-static/
-npm run test:a11y          # axe-core on every story: light/dark x es/en
+npm run test:a11y          # axe-core on every story: every theme x es/en
 ```
 
 `test:a11y` needs Playwright's headless Chromium (`npx playwright install --with-deps --only-shell chromium`). On a
@@ -61,5 +77,6 @@ The sidebar follows Atomic Design, numbered:
 
 Every component has its own stories file next to it (`src/components/<level>/<Component>/<Component>.stories.tsx`)
 with `tags: ["autodocs"]` and `parameters.docs.description.component`, so it gets its own **Docs** page. Never add a
-combined overview page. Demo copy exists in Spanish and English (`useCopy` from `src/docs/locale.tsx`). Stories never
+combined overview page. Docs text is English only. Component demo copy exists in Spanish and English (`useCopy` from `src/docs/locale.tsx`);
+the foundations pages do not use it. Stories never
 set `globals` (that locks the toolbar); use `parameters.initialGlobals`.

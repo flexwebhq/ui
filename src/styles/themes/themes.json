@@ -1,0 +1,4 @@
+[
+  { "id": "light", "family": "Flexweb", "variant": "Light", "scheme": "light", "file": "flexweb.css" },
+  { "id": "dark", "family": "Flexweb", "variant": "Dark", "scheme": "dark", "file": "flexweb.css" }
+]

@@ -1,12 +1,15 @@
 /*
- * Entry stylesheet: Tailwind v4 plus the Flexweb tokens. The Tailwind theme only points at the tokens in
+ * Entry stylesheet: Tailwind v4 plus the Flexweb tokens (layer `fw-theme`) and the brand layer (`fw-brand`). The Tailwind theme only points at the tokens in
  * tokens.css, so utilities such as `bg-surface`, `text-ink-2` or `rounded-md` always follow the active theme.
  */
+@layer fw-theme, fw-brand;
 @import "tailwindcss";
-@import "./tokens.css";
+@import "./tokens.css" layer(fw-theme);
+@import "./themes/index.css" layer(fw-theme);
+@import "./brand.css" layer(fw-brand);
 
-/* `dark:` follows the data attribute, not only the OS preference. */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* `dark:` follows the scheme of the active theme (`data-scheme` on <html>), so every dark theme family works. */
+@custom-variant dark (&:where([data-scheme="dark"], [data-scheme="dark"] *));
 
 @theme inline {
   /* Flexweb tokens */

@@ -20,7 +20,11 @@ import { chromium } from "playwright";
 const { values } = parseArgs({ options: { dir: { type: "string", default: "storybook-static" } } });
 const root = resolve(values.dir);
 
-const THEMES = ["light", "dark"];
+// Every theme in the registry (src/styles/themes/themes.json); the toolbar global is the label, the page gets the id.
+const THEMES = JSON.parse(await readFile(resolve("src/styles/themes/themes.json"), "utf8")).map((entry) => ({
+  id: entry.id,
+  label: `${entry.family} ${entry.variant}`,
+}));
 const LOCALES = ["es", "en"];
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png" };
@@ -65,9 +69,9 @@ async function analyze(target) {
 const results = [];
 let failed = 0;
 for (const story of stories) {
-  for (const theme of THEMES) {
+  for (const { id: theme, label } of THEMES) {
     for (const locale of LOCALES) {
-      const url = `${base}/iframe.html?id=${story.id}&viewMode=story&globals=theme:${theme};locale:${locale}`;
+      const url = `${base}/iframe.html?id=${story.id}&viewMode=story&globals=theme:${encodeURIComponent(label)};locale:${locale}`;
       pageErrors.length = 0;
       await page.goto(url);
       // Rendered, themed and localized: the decorators set data-theme and lang on <html>.
