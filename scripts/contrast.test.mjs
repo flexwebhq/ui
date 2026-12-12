@@ -119,3 +119,11 @@ test("the brand layer overrides only accent and accent-ink", () => {
   const names = declaredNames(readFileSync(BRAND_CSS, "utf8"));
   assert.deepEqual(names.sort(), ["--accent", "--accent-ink"]);
 });
+
+test("THIRD_PARTY_NOTICES.md credits the upstream source and license of every generated family", () => {
+  const notices = readFileSync(new URL("../THIRD_PARTY_NOTICES.md", import.meta.url), "utf8");
+  for (const family of families.slice(1)) {
+    assert.ok(notices.includes(`- Source: ${family.source}`), `${family.id}: source ${family.source}`);
+    for (const license of family.license.split(" / ")) assert.ok(notices.includes(`## ${license === "MIT" ? "MIT License" : "Apache License 2.0"}`), `${family.id}: ${license} text`);
+  }
+});
