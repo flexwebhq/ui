@@ -71,7 +71,7 @@ are NOT implemented here.
 - [x] T4 (S1, S2) CI workflow (GitHub-hosted): lint, typecheck, build-storybook, a11y of every story in light and dark. Commit 1481687.
 - [x] T5 (S4) Dockerfile.storybook + STORYBOOK-DOKPLOY.md + README update. Commit c51b861.
 - [x] T7 (S5, S6, S7) Owner addendum: viewports with rotation, English-only docs, theme registry so #2 only adds token sets; brand layer (L3). Commit 18e5166.
-- [ ] T6 PR (`Closes #1`, `Linear: FLX-63`), CI green. No merge.
+- [x] T6 PR (`Closes #1`, `Linear: FLX-63`), CI green. No merge. PR #3.
 
 ## Log
 
@@ -124,3 +124,7 @@ are NOT implemented here.
   `data-brand` and inputs set: dark gives the brand accent and `--brand-accent-ink-dark`, light gives
   `--brand-accent-ink-light`, a missing ink input falls back to the theme's, and `--ink` stays untouched. Note:
   `.github/workflows/ci.yml` shows unrelated uncommitted action-version bumps from outside this work; left out.
+- L8 (hilo, 2026-12-12): T6 evidence. PR https://github.com/flexwebhq/ui/pull/3 open, mergeable, both CI jobs green
+  (lint/typecheck/tests; Storybook build + a11y light and dark) on a49eb24. Preview https://sb-flexweb-ui.alebak.dev
+  live: `/`, `/index.json` (48 entries, levels 00 and 01) and `/iframe.html` return 200, viewports present in the
+  build; URL posted in the PR body. Waiting for owner review and merge authorization.
