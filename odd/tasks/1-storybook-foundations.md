@@ -70,7 +70,7 @@ are NOT implemented here.
 - [x] T3 (S1, S2) 01 Atoms: Button, IconButton, Icon, Badge, Input, Text, Heading, each with its own autodocs page. Commit e6a973d.
 - [x] T4 (S1, S2) CI workflow (GitHub-hosted): lint, typecheck, build-storybook, a11y of every story in light and dark. Commit 1481687.
 - [x] T5 (S4) Dockerfile.storybook + STORYBOOK-DOKPLOY.md + README update. Commit c51b861.
-- [ ] T7 (S5, S6, S7) Owner addendum: viewports with rotation, English-only docs, theme registry so #2 only adds token sets.
+- [x] T7 (S5, S6, S7) Owner addendum: viewports with rotation, English-only docs, theme registry so #2 only adds token sets; brand layer (L3). Commit 18e5166.
 - [ ] T6 PR (`Closes #1`, `Linear: FLX-63`), CI green. No merge.
 
 ## Log
@@ -93,15 +93,34 @@ are NOT implemented here.
   - The `es` / `en` toolbar locale is for **component content only**. Translating the Storybook UI or docs is out of scope; docs stay in English.
   - Theme families (Catppuccin, Nord, Dracula, Tokyo Night…) and the toolbar extras (RTL, text size, reduced motion, density, color vision, forced colors) are in #2. Design the theme switcher and the tokens so that #2 only adds token sets.
 
-- L3 (hilo, 2026-12-12): Stack pinned to Storybook 10.6.10 (11.x exists; spec says 10), TypeScript 6.0 (typescript-eslint
+- L3 (owner via coordinator, 2026-12-12), verbatim:
+
+  Nota de diseño (sin cambio de alcance de #1): el owner decidió un solo workspace (panel y portal en una única SPA; la empresa define marca: logo, nombre y accent opcional; cada usuario elige un tema de producto). Estructurá los tokens en dos capas: tokens de tema (los de este PR, y las familias de #2) y una capa de marca encima que pueda sobrescribir solo accent/accent-ink (y logo). No implementes la UI de marca; solo que la cascada de CSS lo permita y documentalo en Foundations/Guidelines.
+- L4 (hilo, 2026-12-12): Stack pinned to Storybook 10.6.10 (11.x exists; spec says 10), TypeScript 6.0 (typescript-eslint
   does not support 7 yet), ESLint 10. Theme-independent tokens use names outside Tailwind's namespaces (`--size-*`,
   `--corner-*`, `--font-ui`, `--font-code`) so `@theme inline` can point at them without a cycle.
-- L4 (hilo, 2026-12-12): Evidence. `npm test` 57 contrast checks pass (light + dark); a mutation of light `accent-ink`
+- L5 (hilo, 2026-12-12): Evidence. `npm test` 57 contrast checks pass (light + dark); a mutation of light `accent-ink`
   to raw `accent` fails 5 of them. `scripts/a11y.mjs` (axe-core WCAG 2.2 A/AA, Playwright): 37 stories x light/dark x
   es/en = 148 passed; injected light-only (Text accent -> raw accent) and dark-only (Badge `dark:text-line`) violations
   were both caught (exit 1). alebak727 lacks Chromium system libs, so a11y runs locally in
   `mcr.microsoft.com/playwright:v1.66.0-noble`; CI installs Chromium with `--with-deps`. `storybook dev --smoke-test`
   passes. `docker build -f Dockerfile.storybook .` builds; the container serves `/`, `/index.json` (48 entries: 37
   stories + 11 docs, levels 00 and 01) and `/iframe.html` with 200.
-- L5 (hilo, 2026-12-12): Slice size: ~2,070 authored lines in 5 work-unit commits (tooling, foundations, atoms, CI,
+- L6 (hilo, 2026-12-12): Slice size: ~2,070 authored lines in 5 work-unit commits (tooling, foundations, atoms, CI,
   preview), one PR as the issue asks; each commit is reviewable alone.
+- L7 (hilo, 2026-12-12): T7 evidence, commit 18e5166. S5: 15 viewports (Mobile/Tablet/Desktop, `type` set) in
+  `.storybook/preview.tsx`; rotation is the built-in toolbar button (`viewport.isRotated` global in Storybook 10). S6:
+  the 4 foundations stories are English only, toolbar renamed "Content". S7: `src/styles/themes/` (`themes.json`,
+  `flexweb.css`, `index.css`, `README.md`); the accent is declared as `--theme-accent*` and mapped to `--accent*` in
+  `tokens.css`; the toolbar, `data-scheme`, the `dark:` variant, `npm test` and `scripts/a11y.mjs` read the registry.
+  Because a second theme family would break it, the `prefers-color-scheme` fallback selector is
+  `:root:not([data-theme])` (was `:not([data-theme="light"])`; same behavior for Flexweb). L3: layers `fw-theme` /
+  `fw-brand` (not Tailwind's names); `brand.css` overrides only `--accent`/`--accent-ink` under `data-brand`, inputs
+  `--brand-accent`, `--brand-accent-ink-light|dark`, `--brand-logo` hook; documented in Guidelines,
+  `themes/README.md`, STORYBOOK-DOKPLOY.md. Checks: lint and typecheck clean; `npm test` 60/60 pass (registry-driven;
+  mutating light accent-ink to raw accent fails 5, adding `--ink` to brand.css fails the brand test; both restored);
+  `build-storybook` ok (layer order fw-theme, fw-brand verified in the output CSS); a11y 37 stories x 2 themes x 2
+  languages = 148 passed, 0 failed; `storybook dev --smoke-test` passes. In the built Storybook (Playwright), with
+  `data-brand` and inputs set: dark gives the brand accent and `--brand-accent-ink-dark`, light gives
+  `--brand-accent-ink-light`, a missing ink input falls back to the theme's, and `--ink` stays untouched. Note:
+  `.github/workflows/ci.yml` shows unrelated uncommitted action-version bumps from outside this work; left out.
