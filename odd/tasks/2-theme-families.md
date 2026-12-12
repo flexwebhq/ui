@@ -155,3 +155,7 @@ S4. Small PRs (~400 authored lines, lock files and generated token data aside): 
   on GitHub: all MIT except folke/tokyonight.nvim (Apache-2.0; Night/Storm also MIT in enkia's theme). a11y: every story in
   every palette, one CI job per family in parallel (Flexweb also es/en). PR split: PR A families + Variant control + Themes
   page + CI matrix; PR B toolbar extras (chained on A).
+- L3 (hilo, 2026-12-12): PRs #4 (families + CI matrix) and #5 (Variant + Themes page) green 14/14. Toolbar extras: URL globals
+  arrive typed (`textSize:200` is a number), fixed in the decorator; a11y Flexweb + extras locally 190/190. Native review
+  (RDD) START refused with `lens_context_budget_exceeded` for the whole chain (generated tokens.json); assess found no
+  high-risk item, so no review is due.

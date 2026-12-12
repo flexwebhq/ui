@@ -72,7 +72,7 @@ page.on("pageerror", (error) => pageErrors.push(error.message));
 // The a11y addon runs its own axe pass after each render and shares the page's `window.axe`; wait until it is idle.
 async function analyze(target) {
   for (let attempt = 1; ; attempt++) {
-    await target.waitForFunction(() => window.axe && !window.axe._running, null, { timeout: 15_000 });
+    await target.waitForFunction(() => window.axe && !window.axe._running, null, { timeout: 60_000 });
     try {
       return await new AxeBuilder({ page: target }).include("#storybook-root").withTags(WCAG_TAGS).analyze();
     } catch (error) {

@@ -38,7 +38,9 @@ const WithTheme: Decorator = (Story, context) => {
 // Accessibility modes (issue #2): direction, text size, reduced motion, density and forced colors. The decorator writes
 // them as attributes on <html> (src/styles/modes.css); the default value of each removes its attribute (`dir` is always
 // set). An invalid value falls back to the default. Color vision is the a11y addon's own "Vision" tool.
-const pick = <T extends string>(allowed: readonly T[], value: unknown): T => (allowed.includes(value as T) ? (value as T) : allowed[0]!);
+// URL globals arrive typed (`textSize:200` is the number 200), so compare as strings.
+const pick = <T extends string>(allowed: readonly T[], value: unknown): T =>
+  allowed.find((item) => item === String(value)) ?? allowed[0]!;
 const DIRECTIONS = ["ltr", "rtl"] as const;
 const TEXT_SIZES = ["100", "125", "200"] as const;
 const MOTIONS = ["full", "reduce"] as const;
