@@ -83,6 +83,7 @@ STORYBOOK-DOKPLOY.md, AGENTS.md if it mentions data-theme). The other families o
 - [x] T7 (S5, S6, S7) Owner addendum: viewports with rotation, English-only docs, theme registry so #2 only adds token sets; brand layer (L3). Commit 18e5166.
 - [x] T6 PR (`Closes #1`, `Linear: FLX-63`), CI green. No merge. PR #3.
 - [x] T8 (S2, S7, S8) Split theme (family, `data-theme`) and mode (`data-mode`): tokens, registry, toolbar, contrast, a11y, docs. CI green, push.
+- [ ] T9 (L11) Review flow: AGENTS.md (fixed Storybook from main, per-PR review over Tailscale), STORYBOOK-DOKPLOY.md, PR body URL; serve PR #3 on :6101.
 
 ## Log
 
@@ -157,3 +158,6 @@ STORYBOOK-DOKPLOY.md, AGENTS.md if it mentions data-theme). The other families o
   `data-mode="light"` gives light. Docs updated: themes README, STORYBOOK-DOKPLOY.md, AGENTS.md, README.md,
   Foundations Guidelines and Colors.
 
+- L11 (coordinator, hilo mail 2026-12-12 21:43), verbatim:
+
+  Coordinador: decisión del owner (regístrala verbatim como nueva entrada en ## Log): 'NO per-PR previews for now. Instead, ONE fixed Storybook built from main on the alebak727 Dokploy: domain sb-flexweb-ui.alebak.dev, Dockerfile.storybook (static, nginx), auto-deploy on push to main, no secrets, no data, never Ximware. Review flow per PR: the hilo serves its branch's Storybook over Tailscale and gives the owner that URL plus the PR number. Small PRs (~400 lines), parallel hilos for independent issues within capacity. Record this in the repo AGENTS.md (deployment + review flow).' Hacé en el PR #3: (1) AGENTS.md: sección Environments/Review flow con eso; convención de revisión: el hilo construye su rama (npm run build-storybook) y la sirve estática en la IP de Tailscale de alebak727 (100.88.167.115, host albk-vm-cap-ash-01.tailfba4bc.ts.net) en el puerto 6100+<issue> (issue 1 → 6101), por ejemplo npx http-server storybook-static -a 100.88.167.115 -p 6101 en background, nunca en 0.0.0.0; el PR body lleva esa URL; al cerrar el PR se apaga. (2) STORYBOOK-DOKPLOY.md: app fija desde main con auto-deploy, sin previews por PR. (3) PR body: reemplazá la URL de preview por la de Tailscale y servila ahora para el PR #3. Commit chico, CI verde, push, reportá en hasta 3 líneas con hilo ask. Hablame siempre en español.

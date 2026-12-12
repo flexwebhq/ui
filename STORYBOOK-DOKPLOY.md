@@ -1,4 +1,4 @@
-# Storybook: local and Dokploy preview
+# Storybook: local, review and Dokploy
 
 The Storybook is a static site with no API, database or runtime configuration; nginx serves the generated files.
 
@@ -63,10 +63,22 @@ docker run --rm -p 127.0.0.1:6006:80 flexweb-ui-storybook   # http://localhost:6
 2. Provider: GitHub, repository `flexwebhq/ui`, branch `main`.
 3. Build type **Dockerfile**: Dockerfile path `Dockerfile.storybook`, Docker context `.` (repository root).
 4. **Domains**: `sb-flexweb-ui.alebak.dev`, HTTPS, path `/`, container port **80**. Do not expose a host port.
-5. Turn **Auto Deploy** on so every push to `main` rebuilds the preview.
-6. **Preview deployments** for pull requests from collaborators: Dokploy names them under the `*.alebak.dev` wildcard
-   and deletes them when the PR closes. Post the preview URL on the PR.
+5. Turn **Auto Deploy** on so every push to `main` rebuilds it. This is the one fixed Storybook, always `main`.
+6. **No per-PR preview deployments** (owner decision, 2026-12-12). Pull requests are reviewed over Tailscale instead
+   (below).
 7. Environment variables: none. The image needs no keys, databases or production values.
+
+## Review a pull request (Tailscale)
+
+The hilo builds its branch and serves it on alebak727's Tailscale IP, port 6100 + issue number, never on `0.0.0.0`:
+
+```sh
+npm run build-storybook
+npx http-server storybook-static -a 100.88.167.115 -p 6101   # issue 1; run in the background
+```
+
+The URL (`http://albk-vm-cap-ash-01.tailfba4bc.ts.net:6101`) goes in the PR body with the PR number. Stop the server
+when the PR closes. Details: `AGENTS.md`, Review flow.
 
 ## Component documentation
 

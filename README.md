@@ -10,14 +10,14 @@ user portal and front-end edit mode.
 - **Components**: `src/components/{atoms,molecules,organisms,templates,pages}`, built on shadcn/ui and Lucide icons,
   using tokens only.
 - **Storybook**: Storybook 10 with Atomic Design levels (`00 Foundations` … `05 Pages`), theme, mode, content-language (es/en
-  demo copy) and viewport toolbars, English docs, one docs page per component. Preview: `sb-flexweb-ui.alebak.dev`.
+  demo copy) and viewport toolbars, English docs, one docs page per component. Storybook of `main`: `sb-flexweb-ui.alebak.dev`.
 
 ```sh
 npm ci
 npm run storybook
 ```
 
-Checks, the a11y run and the Dokploy preview: [STORYBOOK-DOKPLOY.md](STORYBOOK-DOKPLOY.md). Contributor and agent
+Checks, the a11y run, Dokploy and per-PR review over Tailscale: [STORYBOOK-DOKPLOY.md](STORYBOOK-DOKPLOY.md). Contributor and agent
 rules: [AGENTS.md](AGENTS.md).
 
 ## License

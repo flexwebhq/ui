@@ -19,7 +19,8 @@ user portal and front-end edit mode. Org rules live in `~/Projects/flexwebhq/AGE
    typos and docs.
 2. Feature document `odd/tasks/<issue>-<slug>.md` in the worktree is the spec; it is committed with the work.
 3. Conventional Commits, reviewable slices (~400 authored lines), tests and docs in the same commit as the behavior.
-4. PR body: `Closes #<n>`, `Linear: FLX-<n>`, what changed, how it was verified, the Storybook preview URL.
+4. PR body: `Closes #<n>`, `Linear: FLX-<n>`, what changed, how it was verified, the branch's Storybook review URL
+   over Tailscale (see Review flow).
 5. CI runs on **GitHub-hosted runners** (public repo; never self-hosted). Merge only with green checks and the
    owner's explicit authorization.
 6. Everything in the repo is English. Agents talk to the owner in Spanish.
@@ -49,7 +50,28 @@ Mirrors the WooWagers Storybook (`/data/Projects/alebak/woowagers/web/.storybook
 
 ## Environments
 
-- Storybook preview: alebak727 Dokploy, `sb-flexweb-ui.alebak.dev` (static build, `Dockerfile.storybook`, nginx).
-  No secrets, no API or database.
+- **One fixed Storybook, built from `main`**: alebak727 Dokploy, `sb-flexweb-ui.alebak.dev` (static build,
+  `Dockerfile.storybook`, nginx), auto-deploy on push to `main`. No secrets, no data, never Ximware.
+- **No per-PR previews** for now.
 - Never touch Ximware without the owner's explicit authorization.
 - Before heavy work on alebak727: RAM ≥ 4 GB free, `/data` ≥ 20 GB free, load ≤ cores.
+
+## Review flow
+
+Owner decision (2026-12-12): "NO per-PR previews for now. Instead, ONE fixed Storybook built from main on the
+alebak727 Dokploy: domain sb-flexweb-ui.alebak.dev, Dockerfile.storybook (static, nginx), auto-deploy on push to main,
+no secrets, no data, never Ximware. Review flow per PR: the hilo serves its branch's Storybook over Tailscale and gives
+the owner that URL plus the PR number. Small PRs (~400 lines), parallel hilos for independent issues within capacity."
+
+- The hilo builds its branch (`npm run build-storybook`) and serves `storybook-static/` on alebak727's Tailscale IP
+  `100.88.167.115` (host `albk-vm-cap-ash-01.tailfba4bc.ts.net`), port **6100 + <issue>** (issue 1 → 6101), in the
+  background. Never bind `0.0.0.0`:
+
+  ```sh
+  npx http-server storybook-static -a 100.88.167.115 -p 6101
+  ```
+
+- The PR body carries that URL (`http://albk-vm-cap-ash-01.tailfba4bc.ts.net:6101`); give the owner the URL and the PR
+  number. Rebuild after each push so the URL shows the branch head.
+- When the PR closes, stop the server.
+- Small PRs (~400 authored lines); parallel hilos for independent issues, within `hilo capacity`.
