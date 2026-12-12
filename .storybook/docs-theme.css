@@ -1,0 +1,22 @@
+/* Docs pages follow the toolbar theme. Storybook Docs is light by default, independently of the canvas;
+   the themes addon sets data-theme on the preview document root, so the tokens already switch. */
+:root .sbdocs-wrapper {
+  background: var(--page) !important;
+  color: var(--ink) !important;
+}
+:root .sbdocs-content,
+:root .sbdocs-wrapper :is(h1, h2, h3, h4, p, li, td, th, label) {
+  color: var(--ink) !important;
+}
+:root .sbdocs-wrapper a {
+  color: var(--accent-ink) !important;
+}
+:root .sbdocs-preview,
+:root .sbdocs-wrapper .docs-story {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+:root .sbdocs-wrapper :is(table, td, th, tr) {
+  border-color: var(--line) !important;
+}
