@@ -54,13 +54,25 @@ S4. `STORYBOOK-DOKPLOY.md` documents how to run Storybook locally and how the al
 
 ## Tasks
 
-- T1 (S1, S3) Tooling: package.json, TS, Tailwind v4, shadcn/ui, Storybook 10 config (themes by `data-theme`, locale es/en), tokens file, lint.
-- T2 (S1, S3) 00 Foundations stories: Colors, Typography, Spacing, Guidelines.
-- T3 (S1, S2) 01 Atoms: Button, IconButton, Icon, Badge, Input, Text, Heading, each with its own autodocs page.
-- T4 (S1, S2) CI workflow (GitHub-hosted): lint, typecheck, build-storybook, a11y of every story in light and dark.
-- T5 (S4) Dockerfile.storybook + STORYBOOK-DOKPLOY.md + README update.
-- T6 PR (`Closes #1`, `Linear: FLX-63`), CI green. No merge.
+- [x] T1 (S1, S3) Tooling: package.json, TS, Tailwind v4, shadcn/ui, Storybook 10 config (themes by `data-theme`, locale es/en), tokens file, lint. Commit 3195e74.
+- [x] T2 (S1, S3) 00 Foundations stories: Colors, Typography, Spacing, Guidelines. Commit 76b6544.
+- [x] T3 (S1, S2) 01 Atoms: Button, IconButton, Icon, Badge, Input, Text, Heading, each with its own autodocs page. Commit e6a973d.
+- [x] T4 (S1, S2) CI workflow (GitHub-hosted): lint, typecheck, build-storybook, a11y of every story in light and dark. Commit 1481687.
+- [x] T5 (S4) Dockerfile.storybook + STORYBOOK-DOKPLOY.md + README update. Commit c51b861.
+- [ ] T6 PR (`Closes #1`, `Linear: FLX-63`), CI green. No merge.
 
 ## Log
 
 - L1 (coordinator, 2026-12-12): AGENTS.md bootstrapped as the first commit of this branch. Preview domain proposed: `sb-flexweb-ui.alebak.dev`. Coordinator handles Dokploy app and `main` protection after CI exists.
+- L2 (hilo, 2026-12-12): Stack pinned to Storybook 10.6.10 (11.x exists; spec says 10), TypeScript 6.0 (typescript-eslint
+  does not support 7 yet), ESLint 10. Theme-independent tokens use names outside Tailwind's namespaces (`--size-*`,
+  `--corner-*`, `--font-ui`, `--font-code`) so `@theme inline` can point at them without a cycle.
+- L3 (hilo, 2026-12-12): Evidence. `npm test` 57 contrast checks pass (light + dark); a mutation of light `accent-ink`
+  to raw `accent` fails 5 of them. `scripts/a11y.mjs` (axe-core WCAG 2.2 A/AA, Playwright): 37 stories x light/dark x
+  es/en = 148 passed; injected light-only (Text accent -> raw accent) and dark-only (Badge `dark:text-line`) violations
+  were both caught (exit 1). alebak727 lacks Chromium system libs, so a11y runs locally in
+  `mcr.microsoft.com/playwright:v1.66.0-noble`; CI installs Chromium with `--with-deps`. `storybook dev --smoke-test`
+  passes. `docker build -f Dockerfile.storybook .` builds; the container serves `/`, `/index.json` (48 entries: 37
+  stories + 11 docs, levels 00 and 01) and `/iframe.html` with 200.
+- L4 (hilo, 2026-12-12): Slice size: ~2,070 authored lines in 5 work-unit commits (tooling, foundations, atoms, CI,
+  preview), one PR as the issue asks; each commit is reviewable alone.
