@@ -1,0 +1,151 @@
+# 2 — Theme families and accessibility toolbar modes
+
+GitHub: flexwebhq/ui#2 · Branch: `feat/2-theme-families` · Worktree: `/data/Projects/flexwebhq/ui-worktrees/2-theme-families`.
+Builds on #1 (merged in PR #3): theme registry `src/styles/themes/`, `data-theme` (family) + `data-mode` (light|dark) + `data-variant`, brand layer. Repo rules: `AGENTS.md` (review flow over Tailscale, port 6102 for this issue). Read until `## Log`.
+
+## Specs
+
+S1. Issue #2, verbatim (body and comments):
+
+Title: Add popular theme families and accessibility toolbar modes to Storybook
+
+Linear: FLX-63
+Depends on: #1
+
+## Why
+
+The owner wants to see every component in many popular color themes, and to check accessibility and layout conditions from the Storybook toolbar. Themes are **product themes**: each one is a token set of the design system, so the panel can offer them to end users later without rework. Storybook only previews them.
+
+## Scope
+
+### 1. Theme families, all variants
+
+Each theme maps onto our semantic tokens (page, canvas, surface, inset, ink, ink-2, ink-3, line, accent, accent-ink, ok, bad, warn…), never onto loose colors. Every variant must pass WCAG AA for text. When an upstream palette fails AA (for example the comment greys of Dracula or Nord), adjust only the text tokens and document the deviation, as with `accent-ink`.
+
+| Family | Variants |
+| --- | --- |
+| Flexweb (default) | Light, Dark |
+| Catppuccin | Latte, Frappé, Macchiato, Mocha |
+| Nord | Dark (Polar Night); Light derived from Snow Storm (Nord has no official light theme) |
+| Dracula | Dracula, Alucard |
+| Tokyo Night | Night, Storm, Moon, Day |
+| Rosé Pine | Main, Moon, Dawn |
+| Gruvbox | Dark and Light, each hard / medium / soft |
+| Solarized | Light, Dark |
+| One | Dark, Light |
+| Kanagawa | Wave, Dragon, Lotus |
+| Everforest | Dark, Light |
+| GitHub | Light, Dark, Dimmed, plus the high-contrast variants |
+
+- Verify each palette's license before adding it. All are believed to be MIT; record the license and upstream source in `00 Foundations/Themes`.
+- The toolbar picks a family and a variant.
+- `00 Foundations/Themes` shows every theme with its token table and AA results.
+
+### 2. Toolbar extras
+
+1. **Direction:** LTR / RTL.
+2. **Text size:** 100 % / 125 % / 200 % (WCAG 1.4.4).
+3. **Reduced motion:** on / off. Forces the `prefers-reduced-motion` behavior.
+4. **Density:** comfortable / compact. Token-driven spacing.
+5. **Color vision:** enable the a11y addon's vision simulator (deficiencies).
+6. **Forced colors / high contrast:** a mode that emulates `forced-colors: active`.
+
+### 3. CI
+
+- a11y runs on Flexweb Light and Dark for every story.
+- Every other theme variant runs at least once on the Foundations/Themes contrast checks.
+- Keep the run time reasonable. Document the matrix.
+
+## Out of scope
+
+- The panel's user-facing theme picker (a later panel issue).
+- Translating the Storybook UI or docs. Discarded by the owner; the `es` / `en` toolbar locale stays for component content.
+
+## Done when
+
+- All families and variants are selectable.
+- The extras work on every story.
+- Contrast checks pass.
+- CI is green.
+- The preview is updated.
+
+
+### Comments
+- alebak (2026-12-12T20:55:26Z):
+
+Owner feedback (2026-12-12): theme and mode are two separate choices.
+
+The toolbar must not offer "Flexweb Light Theme" and "Flexweb Dark Theme" as two themes. It offers two independent controls:
+
+- **Theme:** the family (Flexweb, Catppuccin, Nord, Dracula, Tokyo Night…).
+- **Mode:** Light / Dark (the product also offers System, which follows `prefers-color-scheme`).
+
+Each family defines one light palette and one default dark palette:
+
+| Family | Light | Dark (default) | Other dark variants |
+| --- | --- | --- | --- |
+| Flexweb | Light | Dark | none |
+| Catppuccin | Latte | Mocha | Frappé, Macchiato |
+| Nord | derived from Snow Storm (no official light) | Polar Night | none |
+| Dracula | Alucard | Dracula | none |
+| Tokyo Night | Day | Night | Storm, Moon |
+| Rosé Pine | Dawn | Main | Moon |
+| Gruvbox | Light (medium) | Dark (medium) | hard / soft for each mode |
+| Solarized | Light | Dark | none |
+| One | Light | Dark | none |
+| Kanagawa | Lotus | Wave | Dragon |
+| Everforest | Light | Dark | none |
+| GitHub | Light | Dark | Dimmed, high contrast |
+
+- **Families with several palettes in one mode:** a third control, **Variant**, appears only for them and only lists that mode's variants. Default = the palette in the table.
+- **Families with no official palette for a mode:** they get a derived one, documented in `00 Foundations/Themes` (today only Nord light).
+- **Tokens:** `data-theme="<family>"` + `data-mode="light|dark"` (+ `data-variant` when set). Brand tokens (logo, accent) stay layered on top.
+
+#1 / PR #3 only needs the Flexweb family: replace the two theme entries with the Mode control (Light/Dark) and keep the Theme control ready for #2. #2 adds the other families with this model.
+
+S2. Owner feedback on theme vs mode (PR #3 comment, verbatim):
+
+Owner feedback (2026-12-12): theme and mode are two separate choices.
+
+The toolbar must not offer "Flexweb Light Theme" and "Flexweb Dark Theme" as two themes. It offers two independent controls:
+
+- **Theme:** the family (Flexweb, Catppuccin, Nord, Dracula, Tokyo Night…).
+- **Mode:** Light / Dark (the product also offers System, which follows `prefers-color-scheme`).
+
+Each family defines one light palette and one default dark palette:
+
+| Family | Light | Dark (default) | Other dark variants |
+| --- | --- | --- | --- |
+| Flexweb | Light | Dark | none |
+| Catppuccin | Latte | Mocha | Frappé, Macchiato |
+| Nord | derived from Snow Storm (no official light) | Polar Night | none |
+| Dracula | Alucard | Dracula | none |
+| Tokyo Night | Day | Night | Storm, Moon |
+| Rosé Pine | Dawn | Main | Moon |
+| Gruvbox | Light (medium) | Dark (medium) | hard / soft for each mode |
+| Solarized | Light | Dark | none |
+| One | Light | Dark | none |
+| Kanagawa | Lotus | Wave | Dragon |
+| Everforest | Light | Dark | none |
+| GitHub | Light | Dark | Dimmed, high contrast |
+
+- **Families with several palettes in one mode:** a third control, **Variant**, appears only for them and only lists that mode's variants. Default = the palette in the table.
+- **Families with no official palette for a mode:** they get a derived one, documented in `00 Foundations/Themes` (today only Nord light).
+- **Tokens:** `data-theme="<family>"` + `data-mode="light|dark"` (+ `data-variant` when set). Brand tokens (logo, accent) stay layered on top.
+
+#1 / PR #3 only needs the Flexweb family: replace the two theme entries with the Mode control (Light/Dark) and keep the Theme control ready for #2. #2 adds the other families with this model.
+
+S3. Every registered theme × mode × variant passes the token contrast test (WCAG AA) and every story passes a11y in each; CI must cover them (keep CI time reasonable; ask if the matrix gets too large, with a recommendation).
+
+S4. Small PRs (~400 authored lines, lock files and generated token data aside): split into chained PRs if needed (e.g. families first, then toolbar modes), each with CI green and its Tailscale review URL.
+
+## Tasks
+
+- T1 (S1–S3) Theme families with all their light/dark variants as token sets in the registry.
+- T2 (S1, S3) Toolbar modes: RTL, text size, reduced motion, density, color vision, forced colors.
+- T3 (S3) CI/a11y coverage across the matrix.
+- T4 (S4) PR(s) with `Closes #2`, Tailscale review URL in the body, no merge.
+
+## Log
+
+- L1 (coordinator, 2026-12-12): owner authorized merge of PR #3 and asked to start #2.
