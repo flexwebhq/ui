@@ -1,10 +1,13 @@
-// Accessibility check of every story in every theme family x light/dark (S2, S8), and in both demo languages.
+// Accessibility check of every story in every palette of the theme registry: each family in light and dark, plus its
+// variants (issue #2, S3). Flexweb, the default family, runs in both demo languages; the other families in `es`, since
+// the language does not change colors.
 //
 // Serves a static Storybook build (default `storybook-static/`), opens each story in headless Chromium with the
-// toolbar globals in the URL, waits until the theme and mode are applied, and runs axe-core against WCAG 2.2 A/AA rules.
-// Exits 1 on any violation and writes the full result to a11y-report/report.json.
+// toolbar globals in the URL, waits until the theme, mode and variant are applied, and runs axe-core against WCAG 2.2
+// A/AA rules. Exits 1 on any violation and writes the full result to a11y-report/report-<families>.json.
 //
-// Usage: npm run build-storybook && npm run test:a11y [-- --dir storybook-static]
+// Usage: npm run build-storybook && npm run test:a11y [-- --dir storybook-static] [-- --theme <id>[,<id>…]]
+// `--theme` limits the run to some families (CI runs one job per family, see .github/workflows/ci.yml).
 // Needs Playwright's Chromium (`npx playwright install --with-deps --only-shell chromium`). On a host without its
 // system libraries, run it in the Playwright image instead (see STORYBOOK-DOKPLOY.md).
 
@@ -14,18 +17,27 @@ import { extname, join, normalize, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
+import { palettes, registry } from "./lib/tokens.mjs";
 
 /* global window, document -- used inside page.waitForFunction callbacks, which run in the browser */
 
-const { values } = parseArgs({ options: { dir: { type: "string", default: "storybook-static" } } });
+const { values } = parseArgs({ options: { dir: { type: "string", default: "storybook-static" }, theme: { type: "string" } } });
 const root = resolve(values.dir);
 
-// Every theme family in the registry (src/styles/themes/themes.json) in both modes; the toolbar globals and the
-// <html> attributes use the same values (`theme` -> data-theme, `mode` -> data-mode). Variants join when #2 adds them.
-const FAMILIES = JSON.parse(await readFile(resolve("src/styles/themes/themes.json"), "utf8")).map((family) => family.id);
-const MODES = ["light", "dark"];
-const THEMES = FAMILIES.flatMap((theme) => MODES.map((mode) => ({ theme, mode })));
-const LOCALES = ["es", "en"];
+// Every palette of the registry (src/styles/themes/themes.json); the toolbar globals and the <html> attributes use the
+// same values (`theme` -> data-theme, `mode` -> data-mode, `variant` -> data-variant, absent for a mode's default).
+const families = registry();
+const wanted = values.theme?.split(",").map((id) => id.trim()) ?? families.map((family) => family.id);
+const unknown = wanted.filter((id) => !families.some((family) => family.id === id));
+if (unknown.length) throw new Error(`unknown theme family: ${unknown.join(", ")}`);
+const DEFAULT_FAMILY = families[0].id;
+const THEMES = palettes(families.filter((family) => wanted.includes(family.id))).map((item) => ({
+  theme: item.family.id,
+  mode: item.mode,
+  variant: item.isDefault ? undefined : item.palette.id,
+  label: item.key,
+  locales: item.family.id === DEFAULT_FAMILY ? ["es", "en"] : ["es"],
+}));
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png" };
 
@@ -69,28 +81,32 @@ async function analyze(target) {
 const results = [];
 let failed = 0;
 for (const story of stories) {
-  for (const { theme, mode } of THEMES) {
-    for (const locale of LOCALES) {
-      const url = `${base}/iframe.html?id=${story.id}&viewMode=story&globals=theme:${theme};mode:${mode};locale:${locale}`;
+  for (const { theme, mode, variant, label, locales } of THEMES) {
+    for (const locale of locales) {
+      const globals = [`theme:${theme}`, `mode:${mode}`, ...(variant ? [`variant:${variant}`] : []), `locale:${locale}`];
+      const url = `${base}/iframe.html?id=${story.id}&viewMode=story&globals=${globals.join(";")}`;
       pageErrors.length = 0;
       await page.goto(url);
-      // Rendered, themed and localized: the decorators set data-theme, data-mode and lang on <html>.
+      // Rendered, themed and localized: the decorators set data-theme, data-mode, data-variant and lang on <html>.
       await page.waitForFunction(
-        ([expectedTheme, expectedMode, expectedLocale]) =>
+        ([expectedTheme, expectedMode, expectedVariant, expectedLocale]) =>
           document.documentElement.dataset.theme === expectedTheme &&
           document.documentElement.dataset.mode === expectedMode &&
+          (document.documentElement.dataset.variant ?? null) === expectedVariant &&
           document.documentElement.lang === expectedLocale &&
           document.querySelector("#storybook-root")?.childElementCount > 0,
-        [theme, mode, locale],
+        [theme, mode, variant ?? null, locale],
         { timeout: 15_000 },
       );
+      // Closed <details> (such as the palettes of 00 Foundations/Themes) hide their content from axe: open them first.
+      await page.evaluate(() => document.querySelectorAll("#storybook-root details").forEach((details) => (details.open = true)));
       const axe = await analyze(page);
       const errors = [...pageErrors];
       const ok = axe.violations.length === 0 && errors.length === 0;
       if (!ok) failed++;
-      results.push({ id: story.id, title: `${story.title}/${story.name}`, theme, mode, locale, violations: axe.violations, errors });
+      results.push({ id: story.id, title: `${story.title}/${story.name}`, theme, mode, variant, locale, violations: axe.violations, errors });
       const mark = ok ? "ok  " : "FAIL";
-      console.log(`${mark} ${story.title}/${story.name} [${theme}/${mode}, ${locale}]`);
+      console.log(`${mark} ${story.title}/${story.name} [${label}, ${locale}]`);
       for (const violation of axe.violations) {
         console.log(`     ${violation.id} (${violation.impact}): ${violation.help}`);
         for (const node of violation.nodes) console.log(`       ${node.target.join(" ")}: ${node.failureSummary?.split("\n").slice(1).join(" ")}`);
@@ -103,8 +119,8 @@ for (const story of stories) {
 await browser.close();
 server.close();
 await mkdir("a11y-report", { recursive: true });
-await writeFile("a11y-report/report.json", JSON.stringify(results, null, 2));
+await writeFile(`a11y-report/report-${values.theme ? wanted.join("-") : "all"}.json`, JSON.stringify(results, null, 2));
 
 const checks = results.length;
-console.log(`\n${stories.length} stories × ${FAMILIES.length} theme(s) × ${MODES.length} modes × ${LOCALES.length} languages: ${checks - failed} passed, ${failed} failed`);
+console.log(`\n${stories.length} stories × ${THEMES.length} palette(s) of ${wanted.join(", ")}: ${checks} checks, ${checks - failed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

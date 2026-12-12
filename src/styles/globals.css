@@ -32,6 +32,8 @@
   --color-ok-bg: var(--ok-bg);
   --color-bad: var(--bad);
   --color-bad-bg: var(--bad-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
 
   /* shadcn/ui aliases, so components added with the shadcn CLI render with Flexweb tokens */
   --color-background: var(--page);

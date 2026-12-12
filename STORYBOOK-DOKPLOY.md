@@ -9,7 +9,9 @@ npm ci
 npm run storybook          # http://localhost:6006
 ```
 
-Use the toolbar to switch the **Theme** (the family; today only Flexweb), the **Mode** (Light / Dark), the **Content**
+Use the toolbar to switch the **Theme** (the family: Flexweb, Catppuccin, Nord, Dracula, Tokyo Night, Rosé Pine,
+Gruvbox, Solarized, One, Kanagawa, Everforest, GitHub), the **Mode** (Light / Dark), the **Variant** (shown only for a
+family with several palettes in the current mode, such as Catppuccin dark: Mocha, Frappé, Macchiato), the **Content**
 language (Español / English) and the viewport. Every story must look right and pass the a11y panel in light and dark.
 
 - **Content** is the language of the component demo copy only. Storybook's UI and every docs page, including the
@@ -23,9 +25,10 @@ language (Español / English) and the viewport. Every story must look right and 
 
 Theme and mode are separate: `data-theme="<family>"` and `data-mode="light|dark"` on `<html>` (no `data-mode` follows
 the operating system; `data-variant` picks a family's extra palette in a mode). Theme families are token sets
-registered in `src/styles/themes/themes.json`; adding one is a CSS file with a block per palette that defines every
-semantic token, one registry entry and one `@import` in `src/styles/themes/index.css`. The toolbar, the `dark:`
-variant, the contrast test and the a11y run pick it up from the registry. A company brand sits in a second cascade layer (`fw-brand`, `src/styles/brand.css`) and may override only
+registered in `src/styles/themes/themes.json`; every family but Flexweb is generated from its upstream palette
+(`scripts/themes/sources.mjs` -> `node scripts/build-themes.mjs`). The toolbar, the `dark:` variant, the contrast test
+and the a11y run pick it up from the registry; `00 Foundations/Themes` shows every palette's tokens, AA results,
+license, source and deviations. A company brand sits in a second cascade layer (`fw-brand`, `src/styles/brand.css`) and may override only
 `--accent` and `--accent-ink` (plus a `--brand-logo` hook) when the host sets `data-brand`. Details:
 `src/styles/themes/README.md`.
 
@@ -34,10 +37,22 @@ variant, the contrast test and the a11y run pick it up from the registry. A comp
 ```sh
 npm run lint
 npm run typecheck
-npm test                   # token contrast, WCAG AA in every palette (family x mode)
+npm test                   # token contrast, WCAG AA in every palette (family x mode x variant); generated files fresh
 npm run build-storybook    # writes storybook-static/
-npm run test:a11y          # axe-core on every story: every family x light/dark x es/en
+npm run test:a11y          # axe-core on every story in every palette (Flexweb also in es and en)
 ```
+
+### CI matrix
+
+| Job | Covers |
+| --- | --- |
+| Lint, typecheck and unit tests | Token contrast of all 37 palettes (25 text pairs at 4.5:1, 3 UI pairs at 3:1), registry, generated files, CI matrix list |
+| Storybook build | One static build, shared with the a11y jobs as an artifact |
+| a11y (`<family>`), 12 jobs in parallel | Every story in every palette of that family; Flexweb light and dark also in both demo languages |
+| CI gate | Succeeds only if every job above succeeded. Branch protection requires it plus "Lint, typecheck and unit tests", so adding a family never touches the protection |
+
+Each a11y job runs at most a few hundred axe checks (Gruvbox, the largest, has 6 palettes), so the wall time stays
+close to one job's.
 
 `test:a11y` needs Playwright's headless Chromium (`npx playwright install --with-deps --only-shell chromium`). On a
 host without its system libraries (such as alebak727), run it in the Playwright image instead, with the version from
@@ -48,7 +63,8 @@ docker run --rm --ipc=host -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/work -
   mcr.microsoft.com/playwright:v1.66.0-noble node scripts/a11y.mjs
 ```
 
-Failures are printed per story, theme/mode and language; the full result is in `a11y-report/report.json`.
+Add `--theme <family>[,<family>…]` to run only some families (CI runs one job per family). Failures are printed per
+story, palette (`family/mode/palette`) and language; the full result is in `a11y-report/report-<families>.json`.
 
 ## Build the preview image
 

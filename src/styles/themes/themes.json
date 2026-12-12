@@ -3,9 +3,982 @@
     "id": "flexweb",
     "name": "Flexweb",
     "file": "flexweb.css",
+    "license": "MIT",
+    "source": "https://github.com/flexwebhq/ui",
     "modes": {
-      "light": [{ "id": "light", "name": "Light" }],
-      "dark": [{ "id": "dark", "name": "Dark" }]
+      "light": [
+        {
+          "id": "light",
+          "name": "Light"
+        }
+      ],
+      "dark": [
+        {
+          "id": "dark",
+          "name": "Dark"
+        }
+      ]
+    }
+  },
+  {
+    "id": "catppuccin",
+    "name": "Catppuccin",
+    "file": "catppuccin.css",
+    "license": "MIT",
+    "source": "https://github.com/catppuccin/palette",
+    "modes": {
+      "light": [
+        {
+          "id": "latte",
+          "name": "Latte",
+          "deviations": [
+            {
+              "token": "ink-3",
+              "upstream": "#8c8fa1",
+              "value": "#686a7c"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#8839ef",
+              "value": "#8231e8"
+            },
+            {
+              "token": "ok",
+              "upstream": "#40a02b",
+              "value": "#097800"
+            },
+            {
+              "token": "bad",
+              "upstream": "#d20f39",
+              "value": "#c90032"
+            },
+            {
+              "token": "warn",
+              "upstream": "#df8e1d",
+              "value": "#a25600"
+            }
+          ]
+        }
+      ],
+      "dark": [
+        {
+          "id": "mocha",
+          "name": "Mocha",
+          "deviations": [
+            {
+              "token": "ink-3",
+              "upstream": "#7f849c",
+              "value": "#898ea6"
+            }
+          ]
+        },
+        {
+          "id": "frappe",
+          "name": "Frappé",
+          "deviations": [
+            {
+              "token": "ink-3",
+              "upstream": "#838ba7",
+              "value": "#9ea6c3"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#ca9ee6",
+              "value": "#daadf6"
+            },
+            {
+              "token": "bad",
+              "upstream": "#e78284",
+              "value": "#ffa1a3"
+            }
+          ]
+        },
+        {
+          "id": "macchiato",
+          "name": "Macchiato",
+          "deviations": [
+            {
+              "token": "ink-3",
+              "upstream": "#8087a2",
+              "value": "#8e96b1"
+            },
+            {
+              "token": "bad",
+              "upstream": "#ed8796",
+              "value": "#f58e9d"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "nord",
+    "name": "Nord",
+    "file": "nord.css",
+    "license": "MIT",
+    "source": "https://github.com/nordtheme/nord",
+    "modes": {
+      "light": [
+        {
+          "id": "snow-storm",
+          "name": "Snow Storm (derived)",
+          "derived": "Nord has no official light theme: Snow Storm (nord4-6) backgrounds with Polar Night (nord0-3) text and the Frost and Aurora accents darkened to AA.",
+          "deviations": [
+            {
+              "token": "accent-ink",
+              "upstream": "#5e81ac",
+              "value": "#466892"
+            },
+            {
+              "token": "ok",
+              "upstream": "#a3be8c",
+              "value": "#5b7345"
+            },
+            {
+              "token": "bad",
+              "upstream": "#bf616a",
+              "value": "#a34852"
+            },
+            {
+              "token": "warn",
+              "upstream": "#d08770",
+              "value": "#9a5641"
+            }
+          ]
+        }
+      ],
+      "dark": [
+        {
+          "id": "polar-night",
+          "name": "Polar Night",
+          "deviations": [
+            {
+              "token": "ink-3",
+              "upstream": "#4c566a",
+              "value": "#a3afc6"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#88c0d0",
+              "value": "#98d1e1"
+            },
+            {
+              "token": "ok",
+              "upstream": "#a3be8c",
+              "value": "#b5d09d"
+            },
+            {
+              "token": "bad",
+              "upstream": "#bf616a",
+              "value": "#ffa1a9"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "dracula",
+    "name": "Dracula",
+    "file": "dracula.css",
+    "license": "MIT",
+    "source": "https://github.com/dracula/dracula-theme",
+    "modes": {
+      "light": [
+        {
+          "id": "alucard",
+          "name": "Alucard",
+          "deviations": [
+            {
+              "token": "bad",
+              "upstream": "#cb3a2a",
+              "value": "#c02e1f"
+            },
+            {
+              "token": "warn",
+              "upstream": "#846e15",
+              "value": "#796400"
+            }
+          ]
+        }
+      ],
+      "dark": [
+        {
+          "id": "dracula",
+          "name": "Dracula",
+          "deviations": [
+            {
+              "token": "ink-3",
+              "upstream": "#6272a4",
+              "value": "#8b9cd1"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#bd93f9",
+              "value": "#caa0ff"
+            },
+            {
+              "token": "bad",
+              "upstream": "#ff5555",
+              "value": "#ff908a"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tokyo-night",
+    "name": "Tokyo Night",
+    "file": "tokyo-night.css",
+    "license": "Apache-2.0 / MIT",
+    "source": "https://github.com/folke/tokyonight.nvim",
+    "modes": {
+      "light": [
+        {
+          "id": "day",
+          "name": "Day",
+          "deviations": [
+            {
+              "token": "ink",
+              "upstream": "#3760bf",
+              "value": "#2950ae"
+            },
+            {
+              "token": "ink-2",
+              "upstream": "#6172b0",
+              "value": "#45548f"
+            },
+            {
+              "token": "ink-3",
+              "upstream": "#848cb5",
+              "value": "#535a80"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#2e7de9",
+              "value": "#004db5"
+            },
+            {
+              "token": "ok",
+              "upstream": "#587539",
+              "value": "#3d581c"
+            },
+            {
+              "token": "bad",
+              "upstream": "#f52a65",
+              "value": "#ab002e"
+            },
+            {
+              "token": "warn",
+              "upstream": "#8c6c3e",
+              "value": "#6b4c1d"
+            }
+          ]
+        }
+      ],
+      "dark": [
+        {
+          "id": "night",
+          "name": "Night",
+          "deviations": [
+            {
+              "token": "ink-3",
+              "upstream": "#565f89",
+              "value": "#808ab7"
+            }
+          ]
+        },
+        {
+          "id": "storm",
+          "name": "Storm",
+          "deviations": [
+            {
+              "token": "ink-3",
+              "upstream": "#565f89",
+              "value": "#8691be"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#7aa2f7",
+              "value": "#7ea6fb"
+            },
+            {
+              "token": "bad",
+              "upstream": "#f7768e",
+              "value": "#ff7f97"
+            }
+          ]
+        },
+        {
+          "id": "moon",
+          "name": "Moon",
+          "deviations": [
+            {
+              "token": "ink-2",
+              "upstream": "#828bb8",
+              "value": "#939cca"
+            },
+            {
+              "token": "ink-3",
+              "upstream": "#636da6",
+              "value": "#8691cd"
+            },
+            {
+              "token": "bad",
+              "upstream": "#ff757f",
+              "value": "#ff828b"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "rose-pine",
+    "name": "Rosé Pine",
+    "file": "rose-pine.css",
+    "license": "MIT",
+    "source": "https://github.com/rose-pine/palette",
+    "modes": {
+      "light": [
+        {
+          "id": "dawn",
+          "name": "Dawn",
+          "deviations": [
+            {
+              "token": "ink-2",
+              "upstream": "#797593",
+              "value": "#6a6683"
+            },
+            {
+              "token": "ink-3",
+              "upstream": "#9893a5",
+              "value": "#6d6979"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#907aa9",
+              "value": "#745e8b"
+            },
+            {
+              "token": "bad",
+              "upstream": "#b4637a",
+              "value": "#9b4d64"
+            },
+            {
+              "token": "warn",
+              "upstream": "#ea9d34",
+              "value": "#a15900"
+            }
+          ]
+        }
+      ],
+      "dark": [
+        {
+          "id": "main",
+          "name": "Main",
+          "deviations": [
+            {
+              "token": "ink-3",
+              "upstream": "#6e6a86",
+              "value": "#8985a2"
+            },
+            {
+              "token": "ok",
+              "upstream": "#31748f",
+              "value": "#599bb7"
+            }
+          ]
+        },
+        {
+          "id": "moon",
+          "name": "Moon",
+          "deviations": [
+            {
+              "token": "ink-2",
+              "upstream": "#908caa",
+              "value": "#9c98b7"
+            },
+            {
+              "token": "ink-3",
+              "upstream": "#6e6a86",
+              "value": "#938fac"
+            },
+            {
+              "token": "ok",
+              "upstream": "#3e8fb0",
+              "value": "#5baacc"
+            },
+            {
+              "token": "bad",
+              "upstream": "#eb6f92",
+              "value": "#f97c9e"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "gruvbox",
+    "name": "Gruvbox",
+    "file": "gruvbox.css",
+    "license": "MIT",
+    "source": "https://github.com/morhetz/gruvbox",
+    "modes": {
+      "light": [
+        {
+          "id": "medium",
+          "name": "Medium",
+          "deviations": [
+            {
+              "token": "ink-3",
+              "upstream": "#7c6f64",
+              "value": "#75685d"
+            },
+            {
+              "token": "ok",
+              "upstream": "#79740e",
+              "value": "#6a6500"
+            },
+            {
+              "token": "warn",
+              "upstream": "#b57614",
+              "value": "#945700"
+            }
+          ]
+        },
+        {
+          "id": "hard",
+          "name": "Hard",
+          "deviations": [
+            {
+              "token": "ink-3",
+              "upstream": "#7c6f64",
+              "value": "#76695e"
+            },
+            {
+              "token": "ok",
+              "upstream": "#79740e",
+              "value": "#6b6600"
+            },
+            {
+              "token": "warn",
+              "upstream": "#b57614",
+              "value": "#955800"
+            }
+          ]
+        },
+        {
+          "id": "soft",
+          "name": "Soft",
+          "deviations": [
+            {
+              "token": "ink-3",
+              "upstream": "#7c6f64",
+              "value": "#6f6258"
+            },
+            {
+              "token": "ok",
+              "upstream": "#79740e",
+              "value": "#676100"
+            },
+            {
+              "token": "warn",
+              "upstream": "#b57614",
+              "value": "#8f5200"
+            }
+          ]
+        }
+      ],
+      "dark": [
+        {
+          "id": "medium",
+          "name": "Medium",
+          "deviations": [
+            {
+              "token": "accent-ink",
+              "upstream": "#83a598",
+              "value": "#90b3a6"
+            },
+            {
+              "token": "bad",
+              "upstream": "#fb4934",
+              "value": "#ff866c"
+            }
+          ]
+        },
+        {
+          "id": "hard",
+          "name": "Hard",
+          "deviations": [
+            {
+              "token": "accent-ink",
+              "upstream": "#83a598",
+              "value": "#8baea1"
+            },
+            {
+              "token": "bad",
+              "upstream": "#fb4934",
+              "value": "#ff7c63"
+            }
+          ]
+        },
+        {
+          "id": "soft",
+          "name": "Soft",
+          "deviations": [
+            {
+              "token": "ink-3",
+              "upstream": "#a89984",
+              "value": "#aa9b86"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#83a598",
+              "value": "#97b9ac"
+            },
+            {
+              "token": "ok",
+              "upstream": "#b8bb26",
+              "value": "#b9bc28"
+            },
+            {
+              "token": "bad",
+              "upstream": "#fb4934",
+              "value": "#ff8e74"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "solarized",
+    "name": "Solarized",
+    "file": "solarized.css",
+    "license": "MIT",
+    "source": "https://github.com/altercation/solarized",
+    "modes": {
+      "light": [
+        {
+          "id": "light",
+          "name": "Light",
+          "deviations": [
+            {
+              "token": "ink",
+              "upstream": "#586e75",
+              "value": "#566c73"
+            },
+            {
+              "token": "ink-2",
+              "upstream": "#657b83",
+              "value": "#556b73"
+            },
+            {
+              "token": "ink-3",
+              "upstream": "#93a1a1",
+              "value": "#626f6f"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#268bd2",
+              "value": "#0068ac"
+            },
+            {
+              "token": "ok",
+              "upstream": "#859900",
+              "value": "#5c6d00"
+            },
+            {
+              "token": "bad",
+              "upstream": "#dc322f",
+              "value": "#c6131a"
+            },
+            {
+              "token": "warn",
+              "upstream": "#b58900",
+              "value": "#885e00"
+            }
+          ]
+        }
+      ],
+      "dark": [
+        {
+          "id": "dark",
+          "name": "Dark",
+          "deviations": [
+            {
+              "token": "ink",
+              "upstream": "#93a1a1",
+              "value": "#99a7a7"
+            },
+            {
+              "token": "ink-2",
+              "upstream": "#839496",
+              "value": "#91a3a5"
+            },
+            {
+              "token": "ink-3",
+              "upstream": "#586e75",
+              "value": "#859da4"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#268bd2",
+              "value": "#51b0f9"
+            },
+            {
+              "token": "ok",
+              "upstream": "#859900",
+              "value": "#9fb535"
+            },
+            {
+              "token": "bad",
+              "upstream": "#dc322f",
+              "value": "#ff8173"
+            },
+            {
+              "token": "warn",
+              "upstream": "#b58900",
+              "value": "#d1a435"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "one",
+    "name": "One",
+    "file": "one.css",
+    "license": "MIT",
+    "source": "https://github.com/atom/one-dark-syntax",
+    "modes": {
+      "light": [
+        {
+          "id": "light",
+          "name": "Light",
+          "deviations": [
+            {
+              "token": "ink-3",
+              "upstream": "#a0a1a7",
+              "value": "#6f7076"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#4078f2",
+              "value": "#2c61d9"
+            },
+            {
+              "token": "ok",
+              "upstream": "#50a14f",
+              "value": "#267a28"
+            },
+            {
+              "token": "bad",
+              "upstream": "#e45649",
+              "value": "#c2352c"
+            },
+            {
+              "token": "warn",
+              "upstream": "#c18401",
+              "value": "#985d00"
+            }
+          ]
+        }
+      ],
+      "dark": [
+        {
+          "id": "dark",
+          "name": "Dark",
+          "deviations": [
+            {
+              "token": "ink-2",
+              "upstream": "#9299a7",
+              "value": "#9ba2b0"
+            },
+            {
+              "token": "ink-3",
+              "upstream": "#5c6370",
+              "value": "#9299a7"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#61afef",
+              "value": "#67b5f6"
+            },
+            {
+              "token": "bad",
+              "upstream": "#e06c75",
+              "value": "#fd868e"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "kanagawa",
+    "name": "Kanagawa",
+    "file": "kanagawa.css",
+    "license": "MIT",
+    "source": "https://github.com/rebelot/kanagawa.nvim",
+    "modes": {
+      "light": [
+        {
+          "id": "lotus",
+          "name": "Lotus",
+          "deviations": [
+            {
+              "token": "ink-3",
+              "upstream": "#716e61",
+              "value": "#625f52"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#4d699b",
+              "value": "#446091"
+            },
+            {
+              "token": "ok",
+              "upstream": "#6f894e",
+              "value": "#526a30"
+            },
+            {
+              "token": "bad",
+              "upstream": "#c84053",
+              "value": "#b42c43"
+            },
+            {
+              "token": "warn",
+              "upstream": "#77713f",
+              "value": "#686230"
+            }
+          ]
+        }
+      ],
+      "dark": [
+        {
+          "id": "wave",
+          "name": "Wave",
+          "deviations": [
+            {
+              "token": "ink-3",
+              "upstream": "#727169",
+              "value": "#93928a"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#7e9cd8",
+              "value": "#88a6e3"
+            },
+            {
+              "token": "bad",
+              "upstream": "#e46876",
+              "value": "#fb7c89"
+            }
+          ]
+        },
+        {
+          "id": "dragon",
+          "name": "Dragon",
+          "deviations": [
+            {
+              "token": "ink-3",
+              "upstream": "#737c73",
+              "value": "#889288"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#8ba4b0",
+              "value": "#8da6b3"
+            },
+            {
+              "token": "ok",
+              "upstream": "#8a9a7b",
+              "value": "#95a586"
+            },
+            {
+              "token": "bad",
+              "upstream": "#c4746e",
+              "value": "#db8982"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "everforest",
+    "name": "Everforest",
+    "file": "everforest.css",
+    "license": "MIT",
+    "source": "https://github.com/sainnhe/everforest",
+    "modes": {
+      "light": [
+        {
+          "id": "light",
+          "name": "Light",
+          "deviations": [
+            {
+              "token": "ink-2",
+              "upstream": "#829181",
+              "value": "#5e6c5d"
+            },
+            {
+              "token": "ink-3",
+              "upstream": "#939f91",
+              "value": "#657063"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#8da101",
+              "value": "#607100"
+            },
+            {
+              "token": "ok",
+              "upstream": "#35a77c",
+              "value": "#007952"
+            },
+            {
+              "token": "bad",
+              "upstream": "#f85552",
+              "value": "#ca242b"
+            },
+            {
+              "token": "warn",
+              "upstream": "#dfa000",
+              "value": "#995e00"
+            }
+          ]
+        }
+      ],
+      "dark": [
+        {
+          "id": "dark",
+          "name": "Dark",
+          "deviations": [
+            {
+              "token": "ink-2",
+              "upstream": "#9da9a0",
+              "value": "#a9b6ac"
+            },
+            {
+              "token": "ink-3",
+              "upstream": "#859289",
+              "value": "#9daba1"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#a7c080",
+              "value": "#b1ca8a"
+            },
+            {
+              "token": "ok",
+              "upstream": "#83c092",
+              "value": "#91cea0"
+            },
+            {
+              "token": "bad",
+              "upstream": "#e67e80",
+              "value": "#ffa4a5"
+            },
+            {
+              "token": "warn",
+              "upstream": "#dbbc7f",
+              "value": "#debf81"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "github",
+    "name": "GitHub",
+    "file": "github.css",
+    "license": "MIT",
+    "source": "https://github.com/primer/primitives",
+    "modes": {
+      "light": [
+        {
+          "id": "light",
+          "name": "Light",
+          "deviations": [
+            {
+              "token": "accent-ink",
+              "upstream": "#0969da",
+              "value": "#0063d3"
+            },
+            {
+              "token": "ok",
+              "upstream": "#1a7f37",
+              "value": "#09772f"
+            },
+            {
+              "token": "bad",
+              "upstream": "#d1242f",
+              "value": "#cb1b2a"
+            },
+            {
+              "token": "warn",
+              "upstream": "#9a6700",
+              "value": "#8f5c00"
+            }
+          ]
+        },
+        {
+          "id": "high-contrast",
+          "name": "High contrast",
+          "deviations": []
+        }
+      ],
+      "dark": [
+        {
+          "id": "dark",
+          "name": "Dark",
+          "deviations": []
+        },
+        {
+          "id": "dimmed",
+          "name": "Dimmed",
+          "deviations": [
+            {
+              "token": "ink-2",
+              "upstream": "#9198a1",
+              "value": "#9299a2"
+            },
+            {
+              "token": "accent-ink",
+              "upstream": "#478be6",
+              "value": "#5ca1fd"
+            },
+            {
+              "token": "ok",
+              "upstream": "#57ab5a",
+              "value": "#5fb361"
+            },
+            {
+              "token": "bad",
+              "upstream": "#e5534b",
+              "value": "#ff6f64"
+            },
+            {
+              "token": "warn",
+              "upstream": "#c69026",
+              "value": "#ce9730"
+            }
+          ]
+        },
+        {
+          "id": "high-contrast",
+          "name": "High contrast",
+          "deviations": []
+        }
+      ]
     }
   }
 ]
