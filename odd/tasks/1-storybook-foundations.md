@@ -52,6 +52,17 @@ S3. Contrast: tokens from `/data/Projects/flexwebhq/odd/flexweb-reorg/panel-brie
 
 S4. `STORYBOOK-DOKPLOY.md` documents how to run Storybook locally and how the alebak727 Dokploy app is configured (mirror WooWagers `web/STORYBOOK-DOKPLOY.md`). The coordinator creates the Dokploy app itself; the hilo only delivers a working `Dockerfile.storybook` (verify it builds and serves locally with `hilo run -- docker build -f Dockerfile.storybook .`).
 
+S5. Viewports in the Storybook toolbar, with rotation (landscape), grouped exactly as the owner listed in L2:
+Mobile iPhone SE 375×667, iPhone 15 393×852, iPhone 15 Pro Max 430×932, Pixel 8 412×915, Galaxy S24 360×780;
+Tablet iPad Mini 768×1024, iPad Air 820×1180, iPad Pro 12.9" 1024×1366, Galaxy Tab S9 800×1280;
+Desktop 1280×800, 1366×768, 1440×900, 1536×864, 1920×1080, 2560×1440.
+
+S6. "The `es` / `en` toolbar locale is for **component content only**. Translating the Storybook UI or docs is out of
+scope; docs stay in English." (Foundations pages and every docs text are English only; component demo copy keeps es/en.)
+
+S7. "Design the theme switcher and the tokens so that #2 only adds token sets." Theme families and toolbar extras of #2
+are NOT implemented here.
+
 ## Tasks
 
 - [x] T1 (S1, S3) Tooling: package.json, TS, Tailwind v4, shadcn/ui, Storybook 10 config (themes by `data-theme`, locale es/en), tokens file, lint. Commit 3195e74.
@@ -59,20 +70,38 @@ S4. `STORYBOOK-DOKPLOY.md` documents how to run Storybook locally and how the al
 - [x] T3 (S1, S2) 01 Atoms: Button, IconButton, Icon, Badge, Input, Text, Heading, each with its own autodocs page. Commit e6a973d.
 - [x] T4 (S1, S2) CI workflow (GitHub-hosted): lint, typecheck, build-storybook, a11y of every story in light and dark. Commit 1481687.
 - [x] T5 (S4) Dockerfile.storybook + STORYBOOK-DOKPLOY.md + README update. Commit c51b861.
+- [ ] T7 (S5, S6, S7) Owner addendum: viewports with rotation, English-only docs, theme registry so #2 only adds token sets.
 - [ ] T6 PR (`Closes #1`, `Linear: FLX-63`), CI green. No merge.
 
 ## Log
 
 - L1 (coordinator, 2026-12-12): AGENTS.md bootstrapped as the first commit of this branch. Preview domain proposed: `sb-flexweb-ui.alebak.dev`. Coordinator handles Dokploy app and `main` protection after CI exists.
-- L2 (hilo, 2026-12-12): Stack pinned to Storybook 10.6.10 (11.x exists; spec says 10), TypeScript 6.0 (typescript-eslint
+- L2 (owner, issue #1 comment, 2026-12-12), verbatim:
+
+  Scope addendum (owner, 2026-12-12)
+
+  **Viewports in the toolbar**, with rotation (landscape). Include them in this PR:
+
+  | Group | Viewports |
+  | --- | --- |
+  | Mobile | iPhone SE 375×667 · iPhone 15 393×852 · iPhone 15 Pro Max 430×932 · Pixel 8 412×915 · Galaxy S24 360×780 |
+  | Tablet | iPad Mini 768×1024 · iPad Air 820×1180 · iPad Pro 12.9" 1024×1366 · Galaxy Tab S9 800×1280 |
+  | Desktop | 1280×800 · 1366×768 · 1440×900 · 1536×864 · 1920×1080 · 2560×1440 |
+
+  Other notes:
+
+  - The `es` / `en` toolbar locale is for **component content only**. Translating the Storybook UI or docs is out of scope; docs stay in English.
+  - Theme families (Catppuccin, Nord, Dracula, Tokyo Night…) and the toolbar extras (RTL, text size, reduced motion, density, color vision, forced colors) are in #2. Design the theme switcher and the tokens so that #2 only adds token sets.
+
+- L3 (hilo, 2026-12-12): Stack pinned to Storybook 10.6.10 (11.x exists; spec says 10), TypeScript 6.0 (typescript-eslint
   does not support 7 yet), ESLint 10. Theme-independent tokens use names outside Tailwind's namespaces (`--size-*`,
   `--corner-*`, `--font-ui`, `--font-code`) so `@theme inline` can point at them without a cycle.
-- L3 (hilo, 2026-12-12): Evidence. `npm test` 57 contrast checks pass (light + dark); a mutation of light `accent-ink`
+- L4 (hilo, 2026-12-12): Evidence. `npm test` 57 contrast checks pass (light + dark); a mutation of light `accent-ink`
   to raw `accent` fails 5 of them. `scripts/a11y.mjs` (axe-core WCAG 2.2 A/AA, Playwright): 37 stories x light/dark x
   es/en = 148 passed; injected light-only (Text accent -> raw accent) and dark-only (Badge `dark:text-line`) violations
   were both caught (exit 1). alebak727 lacks Chromium system libs, so a11y runs locally in
   `mcr.microsoft.com/playwright:v1.66.0-noble`; CI installs Chromium with `--with-deps`. `storybook dev --smoke-test`
   passes. `docker build -f Dockerfile.storybook .` builds; the container serves `/`, `/index.json` (48 entries: 37
   stories + 11 docs, levels 00 and 01) and `/iframe.html` with 200.
-- L4 (hilo, 2026-12-12): Slice size: ~2,070 authored lines in 5 work-unit commits (tooling, foundations, atoms, CI,
+- L5 (hilo, 2026-12-12): Slice size: ~2,070 authored lines in 5 work-unit commits (tooling, foundations, atoms, CI,
   preview), one PR as the issue asks; each commit is reviewable alone.
