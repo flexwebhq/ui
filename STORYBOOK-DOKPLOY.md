@@ -49,6 +49,7 @@ npm run test:a11y          # axe-core on every story in every palette (Flexweb a
 | Lint, typecheck and unit tests | Token contrast of all 37 palettes (25 text pairs at 4.5:1, 3 UI pairs at 3:1), registry, generated files, CI matrix list |
 | Storybook build | One static build, shared with the a11y jobs as an artifact |
 | a11y (`<family>`), 12 jobs in parallel | Every story in every palette of that family; Flexweb light and dark also in both demo languages |
+| CI gate | Succeeds only if every job above succeeded. Branch protection requires it plus "Lint, typecheck and unit tests", so adding a family never touches the protection |
 
 Each a11y job runs at most a few hundred axe checks (Gruvbox, the largest, has 6 palettes), so the wall time stays
 close to one job's.
