@@ -1,0 +1,14 @@
+# Static Storybook preview for the alebak727 Dokploy (sb-flexweb-ui.alebak.dev).
+# No backend, API, database or runtime secrets: nginx serves the generated files.
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+COPY . .
+RUN npm run build-storybook
+
+FROM nginx:1-alpine
+LABEL org.opencontainers.image.source="https://github.com/flexwebhq/ui" \
+      org.opencontainers.image.description="Flexweb UI Storybook (static preview)"
+COPY --from=build /app/storybook-static/ /usr/share/nginx/html/
+EXPOSE 80
