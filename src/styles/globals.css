@@ -8,8 +8,8 @@
 @import "./themes/index.css" layer(fw-theme);
 @import "./brand.css" layer(fw-brand);
 
-/* `dark:` follows the scheme of the active theme (`data-scheme` on <html>), so every dark theme family works. */
-@custom-variant dark (&:where([data-scheme="dark"], [data-scheme="dark"] *));
+/* `dark:` follows the mode (`data-mode="dark"` on <html>), whatever the theme family. */
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
 
 @theme inline {
   /* Flexweb tokens */

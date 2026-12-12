@@ -1,14 +1,16 @@
-// Contrast of the color tokens of every theme in the registry (S3, S7). Text pairs need WCAG AA (4.5:1); UI parts
-// such as focus outlines need 3:1. Run with `npm test`.
+// Contrast of the color tokens of every palette in the registry: each theme family in light and dark mode, plus its
+// variants (S3, S7, S8). Text pairs need WCAG AA (4.5:1); UI parts such as focus outlines need 3:1. Run with `npm test`.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { BRAND_CSS, contrast, darkMediaTokens, declaredNames, registry, themeTokens } from "./lib/tokens.mjs";
+import { BRAND_CSS, MODES, STYLES, contrast, declaredNames, paletteTokens, palettes, registry, systemDarkTokens } from "./lib/tokens.mjs";
 
-const entries = registry();
-const themes = Object.fromEntries(entries.map((entry) => [entry.id, themeTokens(entry)]));
-const { light, dark } = themes;
+const families = registry();
+const items = palettes(families);
+const themes = Object.fromEntries(items.map((item) => [item.key, paletteTokens(item)]));
+const light = themes["flexweb/light/light"];
+const dark = themes["flexweb/dark/dark"];
 
 // Every text color on every background it is allowed on (design/system.md, "Contrast").
 const TEXT_PAIRS = [
@@ -44,14 +46,26 @@ const UI_PAIRS = [
   ["accent-ink", "field"],
 ];
 
-test("the registry lists unique ids, valid schemes and a Flexweb Light reference", () => {
-  assert.equal(new Set(entries.map((entry) => entry.id)).size, entries.length);
-  for (const entry of entries) assert.ok(["light", "dark"].includes(entry.scheme), `${entry.id}: scheme ${entry.scheme}`);
-  assert.ok(light && dark, "the light and dark ids are used by scripts/a11y.mjs");
+test("the registry lists theme families, Flexweb first, each with a light and a dark palette", () => {
+  assert.equal(families[0]?.id, "flexweb", "Flexweb is the default family (`:root` and scripts/a11y.mjs)");
+  assert.equal(new Set(families.map((family) => family.id)).size, families.length);
+  for (const family of families) {
+    assert.ok(family.name && family.file, `${family.id}: name and file`);
+    assert.deepEqual(Object.keys(family.modes).sort(), [...MODES].sort(), `${family.id}: modes are exactly light and dark`);
+    for (const mode of MODES) {
+      const ids = family.modes[mode].map((palette) => palette.id);
+      assert.ok(ids.length > 0, `${family.id}: needs a default ${mode} palette`);
+      assert.equal(new Set(ids).size, ids.length, `${family.id}/${mode}: unique palette ids`);
+    }
+  }
 });
 
-for (const entry of entries) {
-  const name = entry.id;
+test("theme and mode are separate attributes: no stylesheet uses the old data-scheme", () => {
+  const files = ["tokens.css", "brand.css", "globals.css", "themes/index.css", ...families.map((family) => `themes/${family.file}`)];
+  for (const file of files) assert.ok(!readFileSync(new URL(file, STYLES), "utf8").includes("data-scheme"), file);
+});
+
+for (const { key: name } of items) {
   const tokens = themes[name];
   test(`${name}: defines exactly the semantic token set of Flexweb Light`, () => {
     assert.deepEqual(Object.keys(tokens).sort(), Object.keys(light).sort());
@@ -84,9 +98,11 @@ test("the math matches the measured ratios in design/system.md", () => {
   assert.ok(Math.abs(contrast(dark["ink-2"], dark.page) - 7.45) < 0.1);
 });
 
-test("the prefers-color-scheme dark block equals the data-theme dark block", () => {
-  assert.deepEqual(darkMediaTokens(entries.find((entry) => entry.id === "dark")), dark);
-});
+for (const family of families) {
+  test(`${family.id}: the prefers-color-scheme dark block (no data-mode) equals its default dark palette`, () => {
+    assert.deepEqual(systemDarkTokens(family), themes[`${family.id}/dark/${family.modes.dark[0].id}`]);
+  });
+}
 
 test("the brand layer overrides only accent and accent-ink", () => {
   const names = declaredNames(readFileSync(BRAND_CSS, "utf8"));

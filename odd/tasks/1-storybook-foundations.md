@@ -46,7 +46,8 @@ Decision (owner, 2026-12-12): components are **React + shadcn/ui** with **shared
 - CI is green.
 - The preview is deployed on the alebak727 Dokploy and its URL is posted on the PR.
 
-S2. Light and dark: every story renders and passes the a11y check in **both** themes (CI must check both, not only the default).
+S2. Light and dark: every story renders and passes the a11y check in **both** modes of every registered theme family
+(today `flexweb` × `light`/`dark`); CI must check both, not only the default.
 
 S3. Contrast: tokens from `/data/Projects/flexwebhq/odd/flexweb-reorg/panel-brief-v2.md`; contrast notes in `/data/Projects/flexwebhq/design/system.md`. Text tokens meet WCAG AA in both themes; verify ink-2/ink-3 and use `accent-ink` for accent text.
 
@@ -63,6 +64,15 @@ scope; docs stay in English." (Foundations pages and every docs text are English
 S7. "Design the theme switcher and the tokens so that #2 only adds token sets." Theme families and toolbar extras of #2
 are NOT implemented here.
 
+S8. Theme and mode are separate (L9, owner comment on PR #3 and issue #2). "The toolbar must not offer "Flexweb Light
+Theme" and "Flexweb Dark Theme" as two themes. It offers two independent controls:" **Theme** (the family) and **Mode**
+(Light / Dark). "**Tokens:** `data-theme="<family>"` + `data-mode="light|dark"` (+ `data-variant` when set). Brand
+tokens (logo, accent) stay layered on top." "Families with several palettes in one mode: a third control, **Variant**,
+appears only for them and only lists that mode's variants." "#1 / PR #3 only needs the Flexweb family: replace the two
+theme entries with the Mode control (Light/Dark) and keep the Theme control ready for #2." Applies to tokens, theme
+registry, decorator/toolbar, contrast and a11y (every story in flexweb × light/dark), and docs (themes README,
+STORYBOOK-DOKPLOY.md, AGENTS.md if it mentions data-theme). The other families of #2 are NOT added here.
+
 ## Tasks
 
 - [x] T1 (S1, S3) Tooling: package.json, TS, Tailwind v4, shadcn/ui, Storybook 10 config (themes by `data-theme`, locale es/en), tokens file, lint. Commit 3195e74.
@@ -72,6 +82,7 @@ are NOT implemented here.
 - [x] T5 (S4) Dockerfile.storybook + STORYBOOK-DOKPLOY.md + README update. Commit c51b861.
 - [x] T7 (S5, S6, S7) Owner addendum: viewports with rotation, English-only docs, theme registry so #2 only adds token sets; brand layer (L3). Commit 18e5166.
 - [x] T6 PR (`Closes #1`, `Linear: FLX-63`), CI green. No merge. PR #3.
+- [x] T8 (S2, S7, S8) Split theme (family, `data-theme`) and mode (`data-mode`): tokens, registry, toolbar, contrast, a11y, docs. CI green, push.
 
 ## Log
 
@@ -128,3 +139,21 @@ are NOT implemented here.
   (lint/typecheck/tests; Storybook build + a11y light and dark) on a49eb24. Preview https://sb-flexweb-ui.alebak.dev
   live: `/`, `/index.json` (48 entries, levels 00 and 01) and `/iframe.html` return 200, viewports present in the
   build; URL posted in the PR body. Waiting for owner review and merge authorization.
+- L9 (coordinator, hilo mail 2026-12-12 20:56), verbatim:
+
+  Coordinador: feedback del owner sobre el Storybook del PR #3. Tema y modo son cosas separadas: el toolbar tiene Theme (familia) + Mode (Light/Dark), no 'Flexweb Light Theme / Flexweb Dark Theme'. Cambiá el PR #3 a data-theme (familia) + data-mode (light|dark): tokens, registro de temas, decorator/toolbar, contraste y a11y (cada historia en flexweb × light/dark), docs (README de themes, STORYBOOK-DOKPLOY.md, AGENTS.md si menciona data-theme). El modelo completo, con la tabla por familia light/dark/variantes, está en los comentarios del PR #3 y del issue #2 (gh pr view 3 --comments; gh issue view 2 --comments): leelos y dejá la estructura lista para eso, pero NO agregues las familias de #2 en este PR. Registralo verbatim como nueva entrada en ## Log. Mismo cierre: CI en verde, push (el preview se redespliega solo), reportá en hasta 5 líneas con hilo ask. Hablame siempre en español.
+- L10 (hilo, 2026-12-12): T8 evidence. `themes.json` lists families (`{ id, name, file, modes: { light: [...],
+  dark: [...] } }`, first palette of a mode = default, others = `data-variant`). `flexweb.css` selectors: light
+  `:root, :root[data-theme="flexweb"]`; dark `[data-theme="flexweb"][data-mode="dark"]` (also without `data-theme`);
+  System (no `data-mode`) follows `prefers-color-scheme`. `brand.css` and the `dark:` variant read `data-mode`;
+  `data-scheme` is gone. Toolbar: custom globals **Theme** (families from the registry) and **Mode** (Light/Dark); the
+  decorator writes `data-theme`/`data-mode` and clears `data-variant`; `withThemeByDataAttribute` dropped
+  (`addon-themes` stays registered, as S1 lists it). The Variant control and variant a11y runs come with the first
+  family that has variants (#2); no #2 family added. RED: 7 of 61 contrast tests failed against the old registry;
+  GREEN 61/61. Mutations: changing dark `--ink` fails 6 tests, drifting the System dark block fails 1; both restored.
+  lint and typecheck clean; `build-storybook` ok; a11y 37 stories × 1 theme × 2 modes × 2 languages = 148 passed, 0
+  failed. Built Storybook (Playwright): toolbar shows "Theme: Flexweb" and "Mode: Light" and no addon-themes tool;
+  with a dark OS, no attributes / `data-theme` only / `data-mode="dark"` give the dark `--page`, and
+  `data-mode="light"` gives light. Docs updated: themes README, STORYBOOK-DOKPLOY.md, AGENTS.md, README.md,
+  Foundations Guidelines and Colors.
+

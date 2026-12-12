@@ -27,7 +27,7 @@ export type TextProps = Omit<HTMLAttributes<HTMLElement>, "color"> &
 
 /**
  * Body text on the type scale. `subtle` (ink-3) is for page, surface and inset backgrounds only; `accent` uses
- * accent-ink, which meets AA as text in both themes.
+ * accent-ink, which meets AA as text in both modes.
  */
 export function Text({ as: Component = "p", className, size, tone, weight, mono, ...props }: TextProps) {
   return <Component className={cn(textVariants({ size, tone, weight, mono }), className)} {...props} />;

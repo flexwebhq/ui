@@ -1,4 +1,4 @@
-// Reads the theme registry (src/styles/themes/themes.json) and the color tokens of every theme file, and computes
+// Reads the theme registry (src/styles/themes/themes.json) and the color tokens of every palette, and computes
 // WCAG 2 contrast ratios. Pure functions, no dependencies: used by scripts/contrast.test.mjs.
 
 import { readFileSync } from "node:fs";
@@ -6,23 +6,53 @@ import { readFileSync } from "node:fs";
 export const STYLES = new URL("../../src/styles/", import.meta.url);
 export const BRAND_CSS = new URL("brand.css", STYLES);
 
-/** The theme registry: `{ id, family, variant, scheme, file }` per theme. */
+/**
+ * The theme registry: one entry per theme family, `{ id, name, file, modes: { light: [palette], dark: [palette] } }`
+ * with `palette = { id, name }`. The first palette of a mode is the family's default for it; any other one is a variant.
+ */
 export function registry() {
   return JSON.parse(readFileSync(new URL("themes/themes.json", STYLES), "utf8"));
 }
 
+export const MODES = ["light", "dark"];
+
+/** Every palette of the registry: `{ family, mode, palette, isDefault, key }` (key = "family/mode/palette"). */
+export function palettes(families = registry()) {
+  return families.flatMap((family) =>
+    MODES.flatMap((mode) =>
+      (family.modes?.[mode] ?? []).map((palette, index) => ({
+        family,
+        mode,
+        palette,
+        isDefault: index === 0,
+        key: `${family.id}/${mode}/${palette.id}`,
+      })),
+    ),
+  );
+}
+
+/**
+ * The selector of a palette's block: `data-theme` (family) + `data-mode` (light|dark) + `data-variant` (only for a
+ * palette that is not the mode's default). The default light palette needs no `data-mode`, so it is also what a host
+ * that sets only `data-theme` gets before the operating system's preference is applied.
+ */
+export function paletteSelector({ family, mode, palette, isDefault }) {
+  const theme = `:root[data-theme="${family.id}"]`;
+  if (isDefault) return mode === "light" ? theme : `${theme}[data-mode="dark"]`;
+  return `${theme}[data-mode="${mode}"][data-variant="${palette.id}"]`;
+}
+
 const withoutComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
-/** The declarations (`--name: value`) of the first rule whose selector contains `selector`. */
+/** The declarations (`--name: value`) of the innermost rule whose selector list contains exactly `selector`. */
 export function block(css, selector) {
-  const clean = withoutComments(css);
-  const start = clean.indexOf(selector);
-  if (start === -1) throw new Error(`selector not found: ${selector}`);
-  const open = clean.indexOf("{", start);
-  const close = clean.indexOf("}", open);
-  const tokens = {};
-  for (const [, name, value] of clean.slice(open + 1, close).matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) tokens[name] = value.trim();
-  return tokens;
+  for (const [, selectors, body] of withoutComments(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!selectors.split(",").map((item) => item.trim()).includes(selector)) continue;
+    const tokens = {};
+    for (const [, name, value] of body.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) tokens[name] = value.trim();
+    return tokens;
+  }
+  throw new Error(`selector not found: ${selector}`);
 }
 
 /** A theme declares its accent as `--theme-accent*`; the semantic names are `accent` and `accent-ink`. */
@@ -32,16 +62,16 @@ function semantic(tokens) {
   return renamed;
 }
 
-/** The semantic color tokens of a registry entry: its `[data-theme="<id>"]` block in its file. */
-export function themeTokens(entry) {
-  const css = readFileSync(new URL(`themes/${entry.file}`, STYLES), "utf8");
-  return semantic(block(css, `[data-theme="${entry.id}"]`));
+const familyCss = (family) => readFileSync(new URL(`themes/${family.file}`, STYLES), "utf8");
+
+/** The semantic color tokens of one palette (an item of `palettes()`). */
+export function paletteTokens(item) {
+  return semantic(block(familyCss(item.family), paletteSelector(item)));
 }
 
-/** The dark tokens a theme file declares for hosts that set no `data-theme` (prefers-color-scheme). */
-export function darkMediaTokens(entry) {
-  const css = readFileSync(new URL(`themes/${entry.file}`, STYLES), "utf8");
-  return semantic(block(css, ":root:not([data-theme])"));
+/** The dark tokens a family declares for hosts that set `data-theme` but no `data-mode` (prefers-color-scheme). */
+export function systemDarkTokens(family) {
+  return semantic(block(familyCss(family), `:root[data-theme="${family.id}"]:not([data-mode])`));
 }
 
 /** Names of the custom properties declared anywhere in a stylesheet. */

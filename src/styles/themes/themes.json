@@ -1,4 +1,11 @@
 [
-  { "id": "light", "family": "Flexweb", "variant": "Light", "scheme": "light", "file": "flexweb.css" },
-  { "id": "dark", "family": "Flexweb", "variant": "Dark", "scheme": "dark", "file": "flexweb.css" }
+  {
+    "id": "flexweb",
+    "name": "Flexweb",
+    "file": "flexweb.css",
+    "modes": {
+      "light": [{ "id": "light", "name": "Light" }],
+      "dark": [{ "id": "dark", "name": "Dark" }]
+    }
+  }
 ]

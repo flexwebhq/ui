@@ -9,8 +9,8 @@ npm ci
 npm run storybook          # http://localhost:6006
 ```
 
-Use the toolbar to switch the theme (light / dark), the **Content** language (Español / English) and the viewport.
-Every story must look right and pass the a11y panel in both themes.
+Use the toolbar to switch the **Theme** (the family; today only Flexweb), the **Mode** (Light / Dark), the **Content**
+language (Español / English) and the viewport. Every story must look right and pass the a11y panel in light and dark.
 
 - **Content** is the language of the component demo copy only. Storybook's UI and every docs page, including the
   00 Foundations pages, are English.
@@ -21,10 +21,11 @@ Every story must look right and pass the a11y panel in both themes.
 
 ## Themes and brand
 
-Themes are token sets registered in `src/styles/themes/themes.json`; adding one is a CSS file with a
-`[data-theme="<id>"]` block that defines every semantic token, one registry entry and one `@import` in
-`src/styles/themes/index.css`. The toolbar, the `dark:` variant, the contrast test and the a11y run pick it up from the
-registry. A company brand sits in a second cascade layer (`fw-brand`, `src/styles/brand.css`) and may override only
+Theme and mode are separate: `data-theme="<family>"` and `data-mode="light|dark"` on `<html>` (no `data-mode` follows
+the operating system; `data-variant` picks a family's extra palette in a mode). Theme families are token sets
+registered in `src/styles/themes/themes.json`; adding one is a CSS file with a block per palette that defines every
+semantic token, one registry entry and one `@import` in `src/styles/themes/index.css`. The toolbar, the `dark:`
+variant, the contrast test and the a11y run pick it up from the registry. A company brand sits in a second cascade layer (`fw-brand`, `src/styles/brand.css`) and may override only
 `--accent` and `--accent-ink` (plus a `--brand-logo` hook) when the host sets `data-brand`. Details:
 `src/styles/themes/README.md`.
 
@@ -33,9 +34,9 @@ registry. A company brand sits in a second cascade layer (`fw-brand`, `src/style
 ```sh
 npm run lint
 npm run typecheck
-npm test                   # token contrast, WCAG AA in every registered theme
+npm test                   # token contrast, WCAG AA in every palette (family x mode)
 npm run build-storybook    # writes storybook-static/
-npm run test:a11y          # axe-core on every story: every theme x es/en
+npm run test:a11y          # axe-core on every story: every family x light/dark x es/en
 ```
 
 `test:a11y` needs Playwright's headless Chromium (`npx playwright install --with-deps --only-shell chromium`). On a
@@ -47,7 +48,7 @@ docker run --rm --ipc=host -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/work -
   mcr.microsoft.com/playwright:v1.66.0-noble node scripts/a11y.mjs
 ```
 
-Failures are printed per story, theme and language; the full result is in `a11y-report/report.json`.
+Failures are printed per story, theme/mode and language; the full result is in `a11y-report/report.json`.
 
 ## Build the preview image
 

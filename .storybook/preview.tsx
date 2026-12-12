@@ -1,4 +1,3 @@
-import { withThemeByDataAttribute } from "@storybook/addon-themes";
 import type { Decorator, Preview } from "@storybook/react-vite";
 import { useEffect } from "react";
 import { LocaleContext, toLocale } from "../src/docs/locale";
@@ -6,24 +5,26 @@ import registry from "../src/styles/themes/themes.json";
 import "../src/styles/globals.css";
 import "./docs-theme.css";
 
-// Themes come from the registry (src/styles/themes/themes.json), so a new theme is a token file plus one entry. Light
-// and dark are always both available (S2). The theme is a data attribute on <html>, the same switch the panel and
-// sites use; the toolbar value is the label "<family> <variant>", the attribute value is the registry id.
-const themeLabel = (entry: (typeof registry)[number]) => `${entry.family} ${entry.variant}`;
-const withTheme = withThemeByDataAttribute({
-  themes: Object.fromEntries(registry.map((entry) => [themeLabel(entry), entry.id])),
-  defaultTheme: registry[0] ? themeLabel(registry[0]) : "",
-  attributeName: "data-theme",
-});
+// Theme and mode are two independent choices (S8). Theme = the family, from the registry
+// (src/styles/themes/themes.json), so issue #2 only adds token sets. Mode = light or dark, always both (S2). The
+// decorator writes them as `data-theme` and `data-mode` on <html>, the same switch the panel and sites use.
+// `data-variant` (a family's extra palettes in one mode) is part of the token contract; its toolbar control comes with
+// the first family that has variants (#2), so it is cleared here.
+const MODES = ["light", "dark"] as const;
+type Mode = (typeof MODES)[number];
+const DEFAULT_THEME = registry[0]?.id ?? "flexweb";
+const toTheme = (value: unknown) => (registry.some((family) => family.id === value) ? (value as string) : DEFAULT_THEME);
+const toMode = (value: unknown): Mode => (MODES.includes(value as Mode) ? (value as Mode) : "light");
 
-// `data-scheme` (light or dark) follows the active theme, so `dark:` utilities and brand overrides work for every family.
-const WithScheme: Decorator = (Story, context) => {
-  const selected = (context.globals.theme as string | undefined) ?? "";
-  const entry = registry.find((item) => themeLabel(item) === selected) ?? registry[0];
-  const scheme = entry?.scheme ?? "light";
+const WithTheme: Decorator = (Story, context) => {
+  const theme = toTheme(context.globals.theme);
+  const mode = toMode(context.globals.mode);
   useEffect(() => {
-    document.documentElement.dataset.scheme = scheme;
-  }, [scheme]);
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    root.dataset.mode = mode;
+    delete root.dataset.variant;
+  }, [theme, mode]);
   return <Story />;
 };
 
@@ -65,8 +66,29 @@ const WithLocale: Decorator = (Story, context) => {
 };
 
 const preview: Preview = {
-  decorators: [withTheme, WithScheme, WithLocale],
+  decorators: [WithTheme, WithLocale],
   globalTypes: {
+    theme: {
+      description: "Theme (family)",
+      toolbar: {
+        title: "Theme",
+        icon: "paintbrush",
+        dynamicTitle: true,
+        items: registry.map((family) => ({ value: family.id, title: family.name })),
+      },
+    },
+    mode: {
+      description: "Mode (light or dark)",
+      toolbar: {
+        title: "Mode",
+        icon: "mirror",
+        dynamicTitle: true,
+        items: [
+          { value: "light", title: "Light" },
+          { value: "dark", title: "Dark" },
+        ],
+      },
+    },
     locale: {
       description: "Component demo content language",
       toolbar: {
@@ -81,7 +103,7 @@ const preview: Preview = {
     },
   },
   // Stories never set `globals` (that locks the toolbar); they use `parameters.initialGlobals`.
-  initialGlobals: { locale: "es", theme: registry[0] ? themeLabel(registry[0]) : "" },
+  initialGlobals: { locale: "es", theme: DEFAULT_THEME, mode: "light" },
   parameters: {
     options: {
       storySort: {
@@ -90,7 +112,7 @@ const preview: Preview = {
       },
     },
     controls: { expanded: true },
-    // The a11y panel reports violations as errors; scripts/a11y.mjs enforces them in CI for both themes.
+    // The a11y panel reports violations as errors; scripts/a11y.mjs enforces them in CI for every theme family in light and dark.
     a11y: { test: "error" },
     backgrounds: { disable: true },
     viewport: { options: viewports },

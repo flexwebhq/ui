@@ -1,15 +1,16 @@
 /*
- * Theme "Flexweb" (family Flexweb, variants Light and Dark). One block per theme id, selected by `data-theme` on
- * <html>; every theme defines the same set of color tokens (the semantic contract, enforced by
- * scripts/contrast.test.mjs). The accent is declared as `--theme-accent` / `--theme-accent-ink`: tokens.css maps
- * them to `--accent` / `--accent-ink`, which the brand layer (brand.css) may override.
+ * Theme family "Flexweb": one light palette and one dark palette (no variants). The family is `data-theme="flexweb"`
+ * on <html>, the mode is `data-mode="light|dark"`; every palette defines the same set of color tokens (the semantic
+ * contract, enforced by scripts/contrast.test.mjs). The accent is declared as `--theme-accent` /
+ * `--theme-accent-ink`: tokens.css maps them to `--accent` / `--accent-ink`, which the brand layer may override.
  *
- * Light is also the default when no theme is set. The dark values are written twice (data attribute and media
- * query, used only when the host sets no `data-theme`); the contrast test fails if they drift.
+ * Flexweb is also the default family: a host that sets no `data-theme` gets it. Without `data-mode` ("System") the
+ * operating system's preference picks the palette, so the dark values are written twice (data attribute and media
+ * query); the contrast test fails if they drift.
  */
 
 :root,
-:root[data-theme="light"] {
+:root[data-theme="flexweb"] {
   color-scheme: light;
 
   /* Backgrounds */
@@ -44,7 +45,8 @@
   --shadow: 0 18px 47px #00000008, 0 7.5px 19px #00000005, 0 4px 10.5px #00000005;
 }
 
-:root[data-theme="dark"] {
+:root:not([data-theme])[data-mode="dark"],
+:root[data-theme="flexweb"][data-mode="dark"] {
   color-scheme: dark;
 
   --page: oklch(20.9% 0.004 264.477);
@@ -75,7 +77,8 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
+  :root:not([data-theme]):not([data-mode]),
+  :root[data-theme="flexweb"]:not([data-mode]) {
     color-scheme: dark;
 
     --page: oklch(20.9% 0.004 264.477);

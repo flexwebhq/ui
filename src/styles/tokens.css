@@ -4,18 +4,20 @@
  * raw color values.
  *
  * Two layers in the CSS cascade (declared in globals.css: `@layer fw-theme, fw-brand;`):
- * 1. `fw-theme`: this file plus every theme in themes/ (see themes/README.md and themes/themes.json). The host sets
- *    `data-theme="<id>"` and `data-scheme="light|dark"` on <html>.
+ * 1. `fw-theme`: this file plus every theme family in themes/ (see themes/README.md and themes/themes.json). The host
+ *    sets two independent attributes on <html>: `data-theme="<family>"` (default `flexweb`) and
+ *    `data-mode="light|dark"` (absent = follow the operating system), plus `data-variant="<palette>"` only for a
+ *    family with several palettes in one mode.
  * 2. `fw-brand`: brand.css. A company brand may override ONLY `--accent` and `--accent-ink` (and `--brand-logo`),
  *    and only when the host sets `data-brand` on <html>. It sits above every theme, so any theme family takes it.
  *
  * Tones come from beautifului.dev (panel brief v2). Contrast rules (checked by scripts/contrast.test.mjs for every
- * theme in the registry):
+ * palette in the registry):
  * - `--accent` is a brand tone for decoration only (rings, dots). Accent-colored text and solid accent fills use
- *   `--accent-ink`, which meets WCAG AA in every theme.
+ *   `--accent-ink`, which meets WCAG AA in every palette.
  * - `--ink-3` is for page, surface and inset backgrounds only (it is borderline on canvas and field in light).
  *
- * Adding a theme (issue #2): one CSS file in themes/ with a `[data-theme="<id>"]` block that defines every semantic
+ * Adding a theme family (issue #2): one CSS file in themes/ with one block per palette that defines every semantic
  * color token (copy themes/flexweb.css) plus one entry in themes/themes.json and one @import in themes/index.css.
  */
 

@@ -36,12 +36,13 @@ Mirrors the WooWagers Storybook (`/data/Projects/alebak/woowagers/web/.storybook
   `*.stories.tsx`.
 - **One component, one docs page**: every stories file has `tags: ["autodocs"]` and
   `parameters.docs.description.component`. Never a combined overview page.
-- **Light and dark, always.** Theme is a `data-theme` attribute on the root (`withThemeByDataAttribute`). Every story
-  must render and pass a11y in both themes. Locale toolbar `es` / `en`; demo copy exists in both.
+- **Light and dark, always.** Theme and mode are separate attributes on the root: `data-theme` is the family (toolbar
+  **Theme**), `data-mode` is `light|dark` (toolbar **Mode**). Every story must render and pass a11y in light and dark
+  of every family. Locale toolbar `es` / `en`; demo copy exists in both.
 - Stories never set `globals` (it locks the toolbar); use `parameters.initialGlobals`.
 - **Tokens**: CSS custom properties in one file are the single source of colors, type, spacing, radius, shadows and
   motion for the panel and for sites. Components use tokens only (no raw hex/oklch in components). Text colors must
-  meet WCAG AA in both themes (`accent-ink` for accent-colored text in light).
+  meet WCAG AA in both modes (`accent-ink` for accent-colored text in light).
 - Respect `prefers-reduced-motion`.
 - **License hygiene**: this package is MIT and redistributable. No code from React Bits (MIT + Commons Clause) or
   any other non-redistributable source.

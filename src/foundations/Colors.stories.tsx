@@ -27,7 +27,7 @@ const groups: { title: string; tokens: Token[] }[] = [
     title: "Accent and status",
     tokens: [
       { name: "accent", description: "Brand tone: decoration, dots and rings. Never text." },
-      { name: "accent-ink", description: "Accent text and solid fills (AA in both themes)." },
+      { name: "accent-ink", description: "Accent text and solid fills (AA in both modes)." },
       { name: "on-accent", description: "Text on accent-ink or bad." },
       { name: "accent-bg", description: "Soft accent background." },
       { name: "ok", description: "Success, additions." },
@@ -55,7 +55,7 @@ function ColorTokens() {
     <main className="grid max-w-4xl gap-8 bg-page p-6 text-ink">
       <header className="grid gap-2">
         <h1 className="text-2xl font-semibold">Colors</h1>
-        <p className="text-ink-2">Semantic tokens as CSS custom properties (src/styles/tokens.css and the theme files in src/styles/themes/): the only source of color for the panel and for sites. Switch the theme in the toolbar: every token changes its value, never its name.</p>
+        <p className="text-ink-2">Semantic tokens as CSS custom properties (src/styles/tokens.css and the theme files in src/styles/themes/): the only source of color for the panel and for sites. Switch the theme or the mode in the toolbar: every token changes its value, never its name.</p>
       </header>
       {groups.map((group) => (
         <section key={group.title} className="grid gap-3">
@@ -98,7 +98,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Color tokens for light and dark, with tones from beautifului.dev. Components never hard-code colors: they use these tokens through Tailwind utilities (`bg-surface`, `text-ink-2`) or `var(--token)`. Raw `accent` fails WCAG AA as text in light (3.46:1), so accent-colored text and solid fills use `accent-ink`. `ink-3` is only for page, surface and inset backgrounds. `npm test` checks every approved pair in both themes.",
+          "Color tokens for light and dark, with tones from beautifului.dev. Components never hard-code colors: they use these tokens through Tailwind utilities (`bg-surface`, `text-ink-2`) or `var(--token)`. Raw `accent` fails WCAG AA as text in light (3.46:1), so accent-colored text and solid fills use `accent-ink`. `ink-3` is only for page, surface and inset backgrounds. `npm test` checks every approved pair in light and dark.",
       },
     },
   },
