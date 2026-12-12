@@ -5,26 +5,33 @@ import registry from "../src/styles/themes/themes.json";
 import "../src/styles/globals.css";
 import "./docs-theme.css";
 
-// Theme and mode are two independent choices (S8). Theme = the family, from the registry
-// (src/styles/themes/themes.json), so issue #2 only adds token sets. Mode = light or dark, always both (S2). The
-// decorator writes them as `data-theme` and `data-mode` on <html>, the same switch the panel and sites use.
-// `data-variant` (a family's extra palettes in one mode) is part of the token contract; its toolbar control comes with
-// the first family that has variants (#2), so it is cleared here.
+// Theme, mode and variant (issue #2). Theme = the family, from the registry (src/styles/themes/themes.json). Mode =
+// light or dark, always both. Variant = one of the family's extra palettes in that mode; its toolbar control
+// (.storybook/manager.tsx) appears only for families that have them. The decorator writes them as `data-theme`,
+// `data-mode` and `data-variant` on <html>, the same switch the panel and sites use. A variant that is not listed for
+// the current family and mode, or is the mode's default palette, sets no `data-variant`.
 const MODES = ["light", "dark"] as const;
 type Mode = (typeof MODES)[number];
 const DEFAULT_THEME = registry[0]?.id ?? "flexweb";
 const toTheme = (value: unknown) => (registry.some((family) => family.id === value) ? (value as string) : DEFAULT_THEME);
 const toMode = (value: unknown): Mode => (MODES.includes(value as Mode) ? (value as Mode) : "light");
+const toVariant = (theme: string, mode: Mode, value: unknown) => {
+  const palettes = registry.find((family) => family.id === theme)?.modes[mode] ?? [];
+  const index = palettes.findIndex((palette) => palette.id === value);
+  return index > 0 ? (value as string) : undefined;
+};
 
 const WithTheme: Decorator = (Story, context) => {
   const theme = toTheme(context.globals.theme);
   const mode = toMode(context.globals.mode);
+  const variant = toVariant(theme, mode, context.globals.variant);
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = theme;
     root.dataset.mode = mode;
-    delete root.dataset.variant;
-  }, [theme, mode]);
+    if (variant) root.dataset.variant = variant;
+    else delete root.dataset.variant;
+  }, [theme, mode, variant]);
   return <Story />;
 };
 
@@ -89,6 +96,8 @@ const preview: Preview = {
         ],
       },
     },
+    // No toolbar entry: the Variant tool in manager.tsx renders it only for families with variants in the mode.
+    variant: { description: "Palette variant of the theme in the current mode (empty = the mode's default)" },
     locale: {
       description: "Component demo content language",
       toolbar: {
@@ -103,7 +112,7 @@ const preview: Preview = {
     },
   },
   // Stories never set `globals` (that locks the toolbar); they use `parameters.initialGlobals`.
-  initialGlobals: { locale: "es", theme: DEFAULT_THEME, mode: "light" },
+  initialGlobals: { locale: "es", theme: DEFAULT_THEME, mode: "light", variant: "" },
   parameters: {
     options: {
       storySort: {

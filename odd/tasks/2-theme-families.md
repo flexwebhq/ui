@@ -149,3 +149,9 @@ S4. Small PRs (~400 authored lines, lock files and generated token data aside): 
 ## Log
 
 - L1 (coordinator, 2026-12-12): owner authorized merge of PR #3 and asked to start #2.
+- L2 (hilo, 2026-12-12): RED first: registry/license/hex/warn tests failed (7). Design: families generated from upstream hex
+  palettes (`scripts/themes/sources.mjs` -> `scripts/build-themes.mjs`); text tokens that miss AA move in OKLCH lightness
+  only and are recorded as deviations; `warn`/`warn-bg` added to the token contract (issue lists `warn`). Licenses checked
+  on GitHub: all MIT except folke/tokyonight.nvim (Apache-2.0; Night/Storm also MIT in enkia's theme). a11y: every story in
+  every palette, one CI job per family in parallel (Flexweb also es/en). PR split: PR A families + Variant control + Themes
+  page + CI matrix; PR B toolbar extras (chained on A).

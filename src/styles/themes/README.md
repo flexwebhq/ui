@@ -23,37 +23,61 @@ Theme and mode are two independent choices, written as attributes on `<html>`:
 
 Every family defines one light palette and one default dark palette; some add variants for a mode (for example
 Catppuccin dark: Mocha by default, Frappé and Macchiato as variants). A family with no official palette for a mode gets
-a derived one, documented in `00 Foundations`. This PR ships only the Flexweb family (light and dark, no variants); the
-other families come in issue #2 with this model.
+a derived one (today only Nord light, from Snow Storm), documented in `00 Foundations/Themes`.
 
-## Add a theme family (issue #2: only token sets)
+| Family | Light | Dark (default) | Other variants | License |
+| --- | --- | --- | --- | --- |
+| Flexweb | Light | Dark | none | MIT |
+| Catppuccin | Latte | Mocha | Frappé, Macchiato | MIT |
+| Nord | Snow Storm (derived) | Polar Night | none | MIT |
+| Dracula | Alucard | Dracula | none | MIT |
+| Tokyo Night | Day | Night | Storm, Moon | Apache-2.0 / MIT |
+| Rosé Pine | Dawn | Main | Moon | MIT |
+| Gruvbox | Medium | Medium | Hard, Soft (each mode) | MIT |
+| Solarized | Light | Dark | none | MIT |
+| One | Light | Dark | none | MIT |
+| Kanagawa | Lotus | Wave | Dragon | MIT |
+| Everforest | Light | Dark | none | MIT |
+| GitHub | Light | Dark | Light high contrast; Dimmed, Dark high contrast | MIT |
 
-1. Create `src/styles/themes/<family>.css` with one block per palette that defines **every semantic color token**
-   (copy `flexweb.css`; the accent is declared as `--theme-accent` and `--theme-accent-ink`) and `color-scheme`:
+Tokyo Night's Day and Moon come from `folke/tokyonight.nvim` (Apache-2.0); Night and Storm also exist in
+`enkia/tokyo-night-vscode-theme` (MIT). Both licenses allow redistribution in this MIT package.
 
-   | Palette | Selector |
-   | --- | --- |
-   | Default light | `:root[data-theme="<family>"]` |
-   | Default dark | `:root[data-theme="<family>"][data-mode="dark"]` |
-   | System, dark OS (copy of the default dark) | `@media (prefers-color-scheme: dark) { :root[data-theme="<family>"]:not([data-mode]) }` |
-   | Variant | `:root[data-theme="<family>"][data-mode="<mode>"][data-variant="<palette>"]` |
+## Families are generated
 
-2. Add the family to `themes.json`:
+Flexweb (`flexweb.css`) is written by hand. Every other family is **generated** from its upstream palette:
 
-   ```json
-   { "id": "<family>", "name": "<Toolbar name>", "file": "<family>.css",
-     "modes": { "light": [{ "id": "<palette>", "name": "<Name>" }], "dark": [{ "id": "<palette>", "name": "<Name>" }, …] } }
-   ```
+| File | Role |
+| --- | --- |
+| `scripts/themes/sources.mjs` | Upstream hex colors per palette, mapped onto semantic roles (page, canvas, surface, inset, line, ink, ink2, ink3, accent, ok, bad, warn), plus license and source. Edit this. |
+| `scripts/themes/derive.mjs` | Roles to the full token set: blends for hover, field and the soft status backgrounds; text tokens that miss WCAG AA move in lightness only (hue kept) until they pass, and each move is recorded as a deviation. |
+| `scripts/build-themes.mjs` | Writes `<family>.css`, `themes.json` (registry, with `derived` notes and `deviations`), `index.css` and `tokens.json` (every palette's tokens and contrast ratios, read by `00 Foundations/Themes`). |
 
-   The first palette of each mode is the default; any other one is a variant (`data-variant`).
-3. Add `@import "./<family>.css";` to `index.css`.
+Run `node scripts/build-themes.mjs` after editing a source; `npm test` fails if a generated file is stale.
 
-Nothing else changes for the tokens. The toolbar (`.storybook/preview.tsx`: **Theme** lists the families, **Mode** is
-Light/Dark), the `dark:` variant (`data-mode="dark"`), the contrast test (every palette: same token names as Flexweb
-Light, every text and UI pair at WCAG AA, the system block equal to the default dark) and the a11y run
-(`scripts/a11y.mjs`: every family in light and dark) all read `themes.json`. The first family with variants also adds
-the **Variant** toolbar control, shown only for that family and listing only the current mode's variants, and extends
-the a11y run to them.
+Each generated CSS file has one block per palette, with these selectors:
+
+| Palette | Selector |
+| --- | --- |
+| Default light | `:root[data-theme="<family>"]` |
+| Default dark | `:root[data-theme="<family>"][data-mode="dark"]` |
+| System, dark OS (copy of the default dark) | `@media (prefers-color-scheme: dark) { :root[data-theme="<family>"]:not([data-mode]) }` |
+| Variant | `:root[data-theme="<family>"][data-mode="<mode>"][data-variant="<palette>"]` |
+
+A variant needs `data-mode`; "System" (no `data-mode`) always gets the mode's default palette.
+
+## Add a theme family
+
+1. Add the family to `scripts/themes/sources.mjs` (license verified, upstream source URL). The first palette of each
+   mode is the default; any other one is a variant (`data-variant`).
+2. Run `node scripts/build-themes.mjs`.
+3. Add its id to the `a11y` matrix in `.github/workflows/ci.yml` (`npm test` checks the list).
+
+The toolbar (`.storybook/preview.tsx` and `.storybook/manager.tsx`: **Theme** lists the families, **Mode** is
+Light/Dark, **Variant** appears only for a family with several palettes in the current mode), the `dark:` variant
+(`data-mode="dark"`), the contrast test (every palette: same token names as Flexweb Light, every text and UI pair at
+WCAG AA, the system block equal to the default dark) and the a11y run (`scripts/a11y.mjs`: every story in every
+palette) all read `themes.json`.
 
 ## Brand layer
 

@@ -31,9 +31,9 @@ jobs:
         run: npm test
 
   storybook:
-    name: Storybook build and a11y (light and dark)
+    name: Storybook build
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -42,13 +42,42 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build-storybook
+      - uses: actions/upload-artifact@v7
+        with:
+          name: storybook-static
+          path: storybook-static/
+          retention-days: 3
+
+  # a11y matrix (issue #2): every story in every palette of every family (light, dark and variants). One job per
+  # family runs in parallel on the build above; Flexweb also runs both demo languages. Keep this list in sync with
+  # src/styles/themes/themes.json (`npm test` checks it).
+  a11y:
+    name: a11y (${{ matrix.theme }})
+    needs: storybook
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [flexweb, catppuccin, nord, dracula, tokyo-night, rose-pine, gruvbox, solarized, one, kanagawa, everforest, github]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: storybook-static
+          path: storybook-static/
       - name: Install headless Chromium
         run: npx playwright install --with-deps --only-shell chromium
-      - name: a11y of every story in light and dark
-        run: npm run test:a11y
+      - name: a11y of every story in every ${{ matrix.theme }} palette
+        run: npm run test:a11y -- --theme ${{ matrix.theme }}
       - name: Upload a11y report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: a11y-report
+          name: a11y-report-${{ matrix.theme }}
           path: a11y-report/

@@ -3,8 +3,10 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { BRAND_CSS, MODES, STYLES, contrast, declaredNames, paletteTokens, palettes, registry, systemDarkTokens } from "./lib/tokens.mjs";
+import { fileURLToPath } from "node:url";
+import { BRAND_CSS, MODES, STYLES, TEXT_PAIRS, UI_PAIRS, contrast, declaredNames, paletteTokens, palettes, registry, systemDarkTokens } from "./lib/tokens.mjs";
 
 const families = registry();
 const items = palettes(families);
@@ -12,39 +14,6 @@ const themes = Object.fromEntries(items.map((item) => [item.key, paletteTokens(i
 const light = themes["flexweb/light/light"];
 const dark = themes["flexweb/dark/dark"];
 
-// Every text color on every background it is allowed on (design/system.md, "Contrast").
-const TEXT_PAIRS = [
-  ["ink", "page"],
-  ["ink", "canvas"],
-  ["ink", "surface"],
-  ["ink", "inset"],
-  ["ink", "field"],
-  ["ink", "hover-2"],
-  ["ink-2", "page"],
-  ["ink-2", "canvas"],
-  ["ink-2", "surface"],
-  ["ink-2", "inset"],
-  ["ink-2", "field"],
-  ["ink-3", "page"],
-  ["ink-3", "surface"],
-  ["ink-3", "inset"],
-  ["accent-ink", "page"],
-  ["accent-ink", "canvas"],
-  ["accent-ink", "surface"],
-  ["accent-ink", "accent-bg"],
-  ["on-accent", "accent-ink"],
-  ["ok", "ok-bg"],
-  ["bad", "bad-bg"],
-  ["bad", "surface"],
-  ["on-accent", "bad"],
-];
-
-// Non-text UI: the focus outline (accent-ink) against the backgrounds it is drawn on.
-const UI_PAIRS = [
-  ["accent-ink", "page"],
-  ["accent-ink", "surface"],
-  ["accent-ink", "field"],
-];
 
 test("the registry lists theme families, Flexweb first, each with a light and a dark palette", () => {
   assert.equal(families[0]?.id, "flexweb", "Flexweb is the default family (`:root` and scripts/a11y.mjs)");
@@ -58,6 +27,48 @@ test("the registry lists theme families, Flexweb first, each with a light and a 
       assert.equal(new Set(ids).size, ids.length, `${family.id}/${mode}: unique palette ids`);
     }
   }
+});
+
+// Issue #2 (S1, S2): every family, its default light and dark palette first, then the variants of each mode.
+const EXPECTED_FAMILIES = {
+  flexweb: { light: ["light"], dark: ["dark"] },
+  catppuccin: { light: ["latte"], dark: ["mocha", "frappe", "macchiato"] },
+  nord: { light: ["snow-storm"], dark: ["polar-night"] },
+  dracula: { light: ["alucard"], dark: ["dracula"] },
+  "tokyo-night": { light: ["day"], dark: ["night", "storm", "moon"] },
+  "rose-pine": { light: ["dawn"], dark: ["main", "moon"] },
+  gruvbox: { light: ["medium", "hard", "soft"], dark: ["medium", "hard", "soft"] },
+  solarized: { light: ["light"], dark: ["dark"] },
+  one: { light: ["light"], dark: ["dark"] },
+  kanagawa: { light: ["lotus"], dark: ["wave", "dragon"] },
+  everforest: { light: ["light"], dark: ["dark"] },
+  github: { light: ["light", "high-contrast"], dark: ["dark", "dimmed", "high-contrast"] },
+};
+
+test("the registry has every family of issue #2 with its default palettes first and its variants", () => {
+  const actual = Object.fromEntries(
+    families.map((family) => [family.id, Object.fromEntries(MODES.map((mode) => [mode, family.modes[mode].map((palette) => palette.id)]))]),
+  );
+  assert.deepEqual(actual, EXPECTED_FAMILIES);
+});
+
+test("every family records its license and upstream source; derived palettes are documented", () => {
+  for (const family of families) {
+    assert.match(family.license ?? "", /^(MIT|Apache-2\.0)( \/ (MIT|Apache-2\.0))?$/, `${family.id}: license`);
+    assert.match(family.source ?? "", /^https:\/\//, `${family.id}: source`);
+  }
+  const nordLight = families.find((family) => family.id === "nord").modes.light[0];
+  assert.ok(nordLight.derived, "Nord light is derived from Snow Storm (no official light theme)");
+});
+
+test("the generated theme files match scripts/themes/sources.mjs (node scripts/build-themes.mjs)", () => {
+  execFileSync(process.execPath, [fileURLToPath(new URL("build-themes.mjs", import.meta.url)), "--check"], { stdio: "pipe" });
+});
+
+test("contrast reads hex and oklch colors", () => {
+  assert.equal(contrast("#ffffff", "#000000"), 21);
+  assert.ok(Math.abs(contrast("#ffffff", "oklch(0% 0 0)") - 21) < 1e-9);
+  assert.ok(Math.abs(contrast("#767676", "#fff") - 4.54) < 0.01);
 });
 
 test("theme and mode are separate attributes: no stylesheet uses the old data-scheme", () => {
