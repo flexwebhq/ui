@@ -41,7 +41,8 @@ a derived one (today only Nord light, from Snow Storm), documented in `00 Founda
 | GitHub | Light | Dark | Light high contrast; Dimmed, Dark high contrast | MIT |
 
 Tokyo Night's Day and Moon come from `folke/tokyonight.nvim` (Apache-2.0); Night and Storm also exist in
-`enkia/tokyo-night-vscode-theme` (MIT). Both licenses allow redistribution in this MIT package.
+`enkia/tokyo-night-vscode-theme` (MIT). Both licenses allow redistribution in this MIT package. The copyright notices and license texts each upstream license requires are in
+[`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md); add an entry there with every new family (`npm test` checks it).
 
 ## Families are generated
 
@@ -68,7 +69,8 @@ A variant needs `data-mode`; "System" (no `data-mode`) always gets the mode's de
 
 ## Add a theme family
 
-1. Add the family to `scripts/themes/sources.mjs` (license verified, upstream source URL). The first palette of each
+1. Add the family to `scripts/themes/sources.mjs` (license verified, upstream source URL) and its notice to
+   `THIRD_PARTY_NOTICES.md`. The first palette of each
    mode is the default; any other one is a variant (`data-variant`).
 2. Run `node scripts/build-themes.mjs`.
 3. Add its id to the `a11y` matrix in `.github/workflows/ci.yml` (`npm test` checks the list).

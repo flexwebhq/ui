@@ -22,4 +22,4 @@ rules: [AGENTS.md](AGENTS.md).
 
 ## License
 
-MIT. Only redistributable sources: no React Bits (MIT + Commons Clause) or similar.
+MIT. Only redistributable sources: no React Bits (MIT + Commons Clause) or similar. Third-party color palettes and their notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
