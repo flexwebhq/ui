@@ -12,3 +12,4 @@ export { ScopeSelect, type ScopeSelectProps } from "./ScopeSelect/ScopeSelect";
 export { Skeleton, type SkeletonProps } from "./Skeleton/Skeleton";
 export { Tab, type TabProps } from "./Tab/Tab";
 export { UserChip, initials, type UserChipProps } from "./UserChip/UserChip";
+export { ViewAsBanner, type ViewAsBannerProps } from "./ViewAsBanner/ViewAsBanner";
