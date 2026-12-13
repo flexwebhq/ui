@@ -48,3 +48,12 @@ describe("MultiSelect scrolling", () => {
     expect(screen.getByRole("list", { name: "Roles" }).tabIndex).toBe(0);
   });
 });
+
+describe("MultiSelect disabled", () => {
+  it("disables every option but keeps the list focusable", () => {
+    render(<MultiSelect label="Roles" options={options} value={["carla"]} onChange={() => {}} disabled removeLabel={(name) => `Remove ${name}`} />);
+    for (const box of screen.getAllByRole("checkbox")) expect((box as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Remove Carla Gómez" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("group", { name: "Roles" }).getAttribute("aria-disabled")).toBe("true");
+  });
+});
