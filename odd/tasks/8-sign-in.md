@@ -59,6 +59,13 @@ S4. Your PR's base is `feat/7-state-molecules` (PR #12). When #11/#12 merge, reb
 - T2 (S1) `play` interaction: login → 2FA → landing.
 - T3 PR(s) with `Closes #8`, Tailscale URL, CI green (`CI gate`), no merge.
 
+Chained PRs (S4, ~400 authored lines each, mostly tests and stories):
+- PR A `feat/8-sign-in` (base `feat/7-state-molecules`): atoms TextLink, Divider; molecules PasswordInput, OtpInput, BrandHeader, AccountOption; template AuthLayout.
+- PR B `feat/8-sign-in-pages` (on A): auth fixtures + handlers, pages Login, Second factor, Account selector, Sign-in flow (`play`: login → 2FA → landing). T1 part, T2.
+- PR C `feat/8-sign-in-recovery` (on B): pages Recover password, Accept invitation, Session expired. `Closes #8`.
+- [ ] Landing "Inicio" is a placeholder until #7's Workspace shell template exists (S3); swap it then.
+
 ## Log
 
 - L1 (coordinator, 2026-12-13): launched on top of #7's PR #12 as soon as the story infra was pushed.
+- L2 (hilo, 2026-12-13): decisions. (a) Pages are views with a `status` prop so every state is a deterministic story for the a11y run; the Sign-in flow story is the container that talks to MSW (login, second factor, session) and carries the `play`. (b) The `play` is also run in Vitest through portable stories (`composeStories(...).run()`), with `fetch` answered by the story's own MSW handlers, so CI fails if the flow breaks. (c) Brand variants use the existing brand layer (`data-brand` + `--brand-accent*` on <html>, src/styles/brand.css) from a story decorator; ICYP's AA-safe inks live in its typed brand fixture. (d) Page copy comes from `useCopy` (demo pages); atoms, molecules and the template take text as props. (e) The OTP input is one `one-time-code` field (not six boxes) for screen readers and autofill.
