@@ -141,10 +141,10 @@ S4. Small PRs (~400 authored lines, lock files and generated token data aside): 
 
 ## Tasks
 
-- T1 (S1–S3) Theme families with all their light/dark variants as token sets in the registry.
-- T2 (S1, S3) Toolbar modes: RTL, text size, reduced motion, density, color vision, forced colors.
-- T3 (S3) CI/a11y coverage across the matrix.
-- T4 (S4) PR(s) with `Closes #2`, Tailscale review URL in the body, no merge.
+- [x] T1 (S1–S3) Theme families with all their light/dark variants as token sets in the registry. PR #4 (20ecfe5).
+- [x] T2 (S1, S3) Toolbar modes: RTL, text size, reduced motion, density, color vision, forced colors. PR #6 (f3a863e, 8957a82).
+- [x] T3 (S3) CI/a11y coverage across the matrix. PR #4 (20ecfe5, 1a5e88c).
+- [x] T4 (S4) PR(s) with `Closes #2`, Tailscale review URL in the body, no merge. PRs #4, #5 (6071123), #6; CI 15/15 each.
 
 ## Log
 
@@ -163,3 +163,5 @@ S4. Small PRs (~400 authored lines, lock files and generated token data aside): 
   upstream palettes. Done in #4 (1a5e88c, ad45729), merged into #5/#6 (force push is blocked by the guard). All 11
   sources allow redistribution; Gruvbox ships no LICENSE (MIT declared in README/package.json; notice from the same
   author's gruvbox-community LICENSE.md); tokyonight.nvim is Apache-2.0 with no NOTICE (full text included). CI 15/15 on #4-#6.
+- L5 (hilo, 2026-12-13): resumed after hibernation. PRs #4-#6 open, mergeable, CI 15/15, no review comments yet; review
+  server still on `100.88.167.115:6102`. Waiting for owner review and merge authorization.
