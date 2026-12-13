@@ -71,6 +71,17 @@ S4. The PR base is `feat/7-shell-template` (PR #19). When the #7 chain merges, r
 - T2 (S1) `play` interactions the issue asks for.
 - T3 PR(s), last with `Closes #10`, Tailscale URL, CI green (`CI gate`), no merge.
 
+Slices (one commit and one chained PR each; PR1 base `feat/7-shell-template`, each next PR on the previous branch):
+
+- T1.1 (S1, S2, S3) Access fixtures in their own files (`src/fixtures/access*.ts`): users, invitations, roles, resources, record groups, Quotiva clients, audit; ACL logic (union, deny wins, require_rule, external users, explain) with unit tests; MSW handlers.
+- T1.2 (S1) Atoms Checkbox, Switch, Select; molecules Dialog, ConfirmDialog, FilterBar.
+- T1.3 (S1) Organism DataTable (sort, filter, pagination, row actions, bulk select); molecule MultiSelect (combobox and member picker).
+- T1.4 (S1, S3) Page frame over WorkspaceShell; pages Users (list, search, filters, invite dialog, pending invitations) and User detail; all states and role variants.
+- T1.5 (S1) Molecule ScopeSelect; organism PermissionMatrix (scope per row, deny, sensitive field groups, risk: high confirmation, broad-role warning, sticky first column).
+- T1.6 (S1, T2) Pages Roles (list, create, copy) and Role editor; play: edit a role and see the explanation change.
+- T1.7 (S1) Page Record groups (list, create "North zone", member picker).
+- T1.8 (S1, T2) Molecules ViewAsBanner, AuditEntry; pages View as and Audit; play: invite, assign Salesperson, View as, own clients only.
+
 ## Log
 
 - L1 (coordinator, 2026-12-13): launched on top of #7's PR #19 once the #7 chain was complete.
