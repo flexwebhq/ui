@@ -53,11 +53,14 @@ S4. Themes work (#2, PRs #4–#6) is not merged yet and is independent: build on
 
 ## Tasks
 
-- T1 (S1–S3) PR A: Storybook MSW wiring, `src/fixtures/` typed fixtures, es/en copy helper, role toolbar/parameter, viewport presets; 02 Molecules.
-- T2 (S1) PR B: 03 Organisms (rail, sidebar from permission list, tabs, bottom bar, agent panel, top bar/user menu).
-- T3 (S1) PR C: 04 Templates Workspace shell (mobile bottom navigation) + done-when checks.
-- T4 PRs with `Closes #7` on the last one, Tailscale review URL in each body, CI green, no merge.
+- T1 (S1–S3) PR A (`feat/7-workspace-shell`): Storybook MSW wiring, `src/fixtures/` typed fixtures, es/en copy helper, role toolbar/parameter, viewport presets, component tests (Vitest), `CI gate` job; molecule form field (what #8 needs). Report with `hilo ask` once pushed.
+- T2 (S1) PR B (`feat/7-state-molecules`, on A): molecules toast/alert, skeleton, empty state.
+- T2b (S1) PR B2 (`feat/7-shell-molecules`, on B): molecules menu item, tab, avatar/user chip, banner.
+- T3 (S1) PR C (`feat/7-shell-organisms`, on B2): 03 Organisms rail, sidebar (from permission list), tabs, bottom bar, agent panel, top bar/user menu.
+- T4 (S1) PR D (`feat/7-shell-template`, on C): 04 Templates Workspace shell (mobile bottom navigation) + done-when checks; `Closes #7`.
+- T5 Tailscale review URL (port 6107) in each PR body, CI green, no merge; final report with `hilo ask`.
 
 ## Log
 
 - L1 (coordinator, 2026-12-13): issue approved; launched in parallel with the #2 chain awaiting owner review.
+- L2 (hilo, 2026-12-13): decisions for T1. (a) `main` protection requires `CI gate` but `main`'s ci.yml has no such job (it lives in the unmerged #4 chain), so PR A adds a minimal `gate` job (`needs: [checks, storybook]`); when #4 lands, keep its version (adds `a11y`). (b) Component tests use Vitest + Testing Library on happy-dom (`npm test` runs node:test and Vitest). (c) The viewport toolbar sizes the iframe only inside the Storybook UI, so stories use `inViewport(preset)`: a frame of the preset size that is a CSS size container (`@container`), deterministic in docs and the a11y run. (d) MSW via `msw-storybook-addon` (CSF3 loader); over plain-http Tailscale there is no service worker, so the same handlers answer through a `fetch` wrapper (`.storybook/msw.ts`). (e) Split by size: PR A = infra + form field (~870 authored lines, mostly tests and stories; #8 needs both); state molecules in PR B, shell molecules in PR B2.
