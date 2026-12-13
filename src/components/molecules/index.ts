@@ -1,4 +1,5 @@
 export { Alert, type AlertProps, type AlertTone } from "./Alert/Alert";
+export { AuditEntry, type AuditEntryProps } from "./AuditEntry/AuditEntry";
 export { Banner, type BannerProps, type BannerTone } from "./Banner/Banner";
 export { ConfirmDialog, type ConfirmDialogProps } from "./ConfirmDialog/ConfirmDialog";
 export { Dialog, type DialogProps } from "./Dialog/Dialog";
