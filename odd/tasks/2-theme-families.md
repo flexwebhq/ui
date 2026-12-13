@@ -165,3 +165,13 @@ S4. Small PRs (~400 authored lines, lock files and generated token data aside): 
   author's gruvbox-community LICENSE.md); tokyonight.nvim is Apache-2.0 with no NOTICE (full text included). CI 15/15 on #4-#6.
 - L5 (hilo, 2026-12-13): resumed after hibernation. PRs #4-#6 open, mergeable, CI 15/15, no review comments yet; review
   server still on `100.88.167.115:6102`. Waiting for owner review and merge authorization.
+- L6 (coordinator, hilo mail 2026-12-13 20:02), verbatim:
+
+  Coordinador, URGENTE (reporte del owner): el Storybook de revisión en :6102 (head 956b0d9 = PR #6) muestra la página de error del Manager: 'Something went wrong. The Storybook Manager UI encountered an error. This is usually caused by custom addon code or configuration.' Probable causa: el código de toolbar de #5/#6 (Variant / modos a11y) en .storybook/manager o globals del preview. Hacé: (1) reproducí en un navegador headless (imagen Playwright en docker como en STORYBOOK-DOKPLOY.md) y capturá el error de consola del manager; (2) arreglalo en el PR correcto de la cadena (y propagá a los siguientes); (3) agregá un check en CI que cargue el manager construido (index.html, no solo iframe.html) y falle con errores de consola o con esa página de error, dentro de CI gate; (4) verificá también si https://sb-flexweb-ui.alebak.dev (main) tiene el error y decímelo; (5) reconstruí storybook-static en este worktree con el head de #6. El server de :6102 lo levantó yo (PID en /tmp/sb-pr4-6102.pid, sirve storybook-static de tu worktree), así que solo con reconstruir alcanza; no lo reinicies vos. Reportá en hasta 5 líneas con hilo ask (causa, PR del fix, check nuevo, main sí/no). Hablame siempre en español.
+- L7 (hilo, 2026-12-13): Cause: `ReferenceError: React is not defined` from `.storybook/manager.tsx` (Variant tool, PR #5,
+  6071123); the manager bundle compiles JSX with the classic runtime. Fix 74c1844 on #5 (`import React`), merged into #6
+  (2c54bf6). New `scripts/manager-check.mjs` (`npm run test:manager`) opens the built `index.html` in 5 toolbar states
+  (default, Catppuccin light/dark/dark variant, all accessibility modes) and fails on page/console errors, the error page
+  or a missing sidebar; CI job "Storybook manager loads", required by the CI gate. RED: the old #6 build failed 5/5;
+  GREEN 5/5 on #5 and #6 builds and on :6102 after rebuilding `storybook-static`. Main
+  (https://sb-flexweb-ui.alebak.dev): 5/5 ok, no manager.tsx there. lint, typecheck, `npm test` 1103/1103.
