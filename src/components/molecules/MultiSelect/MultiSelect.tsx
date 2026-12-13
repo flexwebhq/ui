@@ -59,7 +59,8 @@ export function MultiSelect({ label, options, value, onChange, search, noResults
           <Input type="search" value={query} placeholder={search.placeholder} onChange={(event) => setQuery(event.target.value)} className="pl-8" />
         </label>
       )}
-      <ul className={cn("grid overflow-auto rounded-md bg-field shadow-ring", maxHeight)}>
+      {/* The list scrolls: it takes focus so keyboard users can scroll it even when every option is disabled. */}
+      <ul aria-label={label} tabIndex={0} className={cn("grid overflow-auto rounded-md bg-field shadow-ring", maxHeight)}>
         {shown.map((option) => (
           <li key={option.value} className="border-b border-line last:border-0">
             <label className={cn("flex cursor-pointer items-start gap-2 px-3 py-2 hover:bg-hover", option.disabled && "cursor-not-allowed opacity-60")}>
