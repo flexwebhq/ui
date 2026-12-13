@@ -6,6 +6,7 @@ export { EmptyState, type EmptyStateProps } from "./EmptyState/EmptyState";
 export { FilterBar, type Filter, type FilterBarProps } from "./FilterBar/FilterBar";
 export { FormField, type FieldControlProps, type FormFieldProps } from "./FormField/FormField";
 export { MenuItem, type MenuItemProps } from "./MenuItem/MenuItem";
+export { MultiSelect, type MultiSelectOption, type MultiSelectProps } from "./MultiSelect/MultiSelect";
 export { Skeleton, type SkeletonProps } from "./Skeleton/Skeleton";
 export { Tab, type TabProps } from "./Tab/Tab";
 export { UserChip, initials, type UserChipProps } from "./UserChip/UserChip";
