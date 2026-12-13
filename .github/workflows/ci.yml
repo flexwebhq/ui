@@ -27,7 +27,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - name: Token contrast (WCAG AA, light and dark)
+      - name: Unit tests (token contrast, story conventions, components and fixtures)
         run: npm test
 
   storybook:
@@ -52,3 +52,19 @@ jobs:
         with:
           name: a11y-report
           path: a11y-report/
+
+  # Required by branch protection together with "Lint, typecheck and unit tests". Fails unless every job above
+  # succeeded (a skipped or cancelled job fails it too), so new jobs only need to join `needs`.
+  gate:
+    name: CI gate
+    needs: [checks, storybook]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Every job succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for result in $RESULTS; do [ "$result" = success ] || exit 1; done
