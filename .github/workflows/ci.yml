@@ -48,6 +48,29 @@ jobs:
           path: storybook-static/
           retention-days: 3
 
+  # The Storybook Manager UI (index.html: sidebar, toolbar, the Variant tool of .storybook/manager.tsx) loads without
+  # page or console errors and without its "Something went wrong" page; the a11y jobs only open the preview iframe.
+  manager:
+    name: Storybook manager loads
+    needs: storybook
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: storybook-static
+          path: storybook-static/
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Manager UI in the default, variant and accessibility-mode states
+        run: npm run test:manager
+
   # a11y matrix (issue #2): every story in every palette of every family (light, dark and variants). One job per
   # family runs in parallel on the build above; Flexweb also runs both demo languages. Keep this list in sync with
   # src/styles/themes/themes.json (`npm test` checks it).
@@ -86,7 +109,7 @@ jobs:
   # theme families. Fails unless every job above succeeded (a skipped or cancelled job fails it too).
   gate:
     name: CI gate
-    needs: [checks, storybook, a11y]
+    needs: [checks, storybook, manager, a11y]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 2
