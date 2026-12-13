@@ -1,6 +1,9 @@
 export { Alert, type AlertProps, type AlertTone } from "./Alert/Alert";
 export { Banner, type BannerProps, type BannerTone } from "./Banner/Banner";
+export { ConfirmDialog, type ConfirmDialogProps } from "./ConfirmDialog/ConfirmDialog";
+export { Dialog, type DialogProps } from "./Dialog/Dialog";
 export { EmptyState, type EmptyStateProps } from "./EmptyState/EmptyState";
+export { FilterBar, type Filter, type FilterBarProps } from "./FilterBar/FilterBar";
 export { FormField, type FieldControlProps, type FormFieldProps } from "./FormField/FormField";
 export { MenuItem, type MenuItemProps } from "./MenuItem/MenuItem";
 export { Skeleton, type SkeletonProps } from "./Skeleton/Skeleton";
