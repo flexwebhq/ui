@@ -57,9 +57,10 @@ S4. The PR base is `feat/7-shell-template` (PR #19). When the #7 chain merges, r
 
 ## Tasks
 
-- T1 (S1, S3) Page stories in 05 Pages with all states, per-role variants, es/en, light/dark, mobile/tablet/desktop.
-- T2 (S1) `play` interactions the issue asks for.
-- T3 PR(s), last with `Closes #9`, Tailscale URL, CI green (`CI gate`), no merge.
+- T1a (S1, S3) PR A (`feat/9-home-by-role`, base `feat/7-shell-template`): the missing components, tests first — 02 Molecules StatTile, PendingItem, SectionHeader, RoleBadge; 03 Organisms DashboardCard (the app-contributed card slot: data, loading, error, no permission).
+- T1b (S1-S3) PR B (`feat/9-home-pages`, on A): home fixtures and MSW handlers in their own files (`src/fixtures/home*.ts`, additive), 05 Pages/Home: four role homes (site admin, editor, salesperson, external client + account area) with empty, loading, data, error, no permission; mobile/tablet/desktop; es/en.
+- T2 (S1) in PR B: `play` test, switching the role changes the visible apps (menu and cards).
+- T3 PRs with the Tailscale URL (port 6109), CI gate green, last PR `Closes #9`, no merge; report with `hilo ask`.
 
 ## Log
 
