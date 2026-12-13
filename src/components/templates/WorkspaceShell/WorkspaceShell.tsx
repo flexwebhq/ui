@@ -1,0 +1,108 @@
+import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
+import type { App, Site, User } from "@/fixtures/types";
+import { cn } from "@/lib/utils";
+import { IconButton } from "../../atoms/IconButton/IconButton";
+import { AgentPanel, type AgentMessage, type AgentPanelCopy } from "../../organisms/AgentPanel/AgentPanel";
+import { BottomBar, type BottomBarCopy } from "../../organisms/BottomBar/BottomBar";
+import { Rail } from "../../organisms/Rail/Rail";
+import { Sidebar, type SidebarCopy } from "../../organisms/Sidebar/Sidebar";
+import { TopBar, type TopBarCopy } from "../../organisms/TopBar/TopBar";
+import { WorkspaceTabs, type WorkspaceTab } from "../../organisms/WorkspaceTabs/WorkspaceTabs";
+
+export type WorkspaceShellCopy = {
+  /** Accessible name of the app switcher navigation. */
+  rail: string;
+  /** Accessible name of the tabs navigation. */
+  tabs: string;
+  /** Accessible name of the sidebar navigation, given the active app name (undefined without permission). */
+  menuLabel: (appName?: string) => string;
+  openMenu: string;
+  closeMenu: string;
+  collapseMenu: string;
+  expandMenu: string;
+  sidebar: SidebarCopy;
+  topBar: TopBarCopy;
+  bottomBar: BottomBarCopy;
+  agent: AgentPanelCopy;
+};
+
+export type WorkspaceShellProps = {
+  /** Visible apps, already filtered by the ACL. The shell never checks permissions: rail, sidebar and tabs follow this list. */
+  apps: App[];
+  activeAppId: string;
+  activeEntryId?: string;
+  tabs: WorkspaceTab[];
+  activeTabId?: string;
+  user: Pick<User, "name" | "avatarUrl">;
+  userDetail?: string;
+  site: Pick<Site, "name" | "environment">;
+  pendingChanges: number;
+  runningTasks: number;
+  agentState: "closed" | "open" | "working";
+  agentMessages: AgentMessage[];
+  copy: WorkspaceShellCopy;
+  /** Shows the sidebar skeleton. */
+  loading?: boolean;
+  /** Starts with the sidebar collapsed to icons (tablet). */
+  defaultCollapsed?: boolean;
+  /** Starts with the mobile drawer open (stories). */
+  defaultDrawerOpen?: boolean;
+  /** A strip under the top bar, for example a staging banner. */
+  banner?: ReactNode;
+  onSelectApp?: (appId: string) => void;
+  /** The page content, inside the only `<main>`. */
+  children: ReactNode;
+  className?: string;
+};
+
+/**
+ * The workspace: top bar, app rail, active app menu, tabs, content, status bar and agent panel. At `@3xl` and above the
+ * rail is a column beside the sidebar; below it the rail is the bottom navigation and the sidebar a drawer. Layout follows
+ * the shell's own width (container queries), not the window.
+ */
+export function WorkspaceShell({
+  apps, activeAppId, activeEntryId, tabs, activeTabId, user, userDetail, site, pendingChanges, runningTasks,
+  agentState, agentMessages, copy, loading = false, defaultCollapsed = false, defaultDrawerOpen = false, banner, onSelectApp, children, className,
+}: WorkspaceShellProps) {
+  const [drawer, setDrawer] = useState(defaultDrawerOpen);
+  const [collapsed, setCollapsed] = useState(defaultCollapsed);
+  const [agentOpen, setAgentOpen] = useState(agentState !== "closed");
+  const sidebarId = useId();
+  const app = apps.find((item) => item.id === activeAppId);
+  const panel = agentOpen ? (agentState === "working" ? "working" : "open") : "closed";
+  const actions = (
+    <>
+      <IconButton icon={drawer ? X : Menu} label={drawer ? copy.closeMenu : copy.openMenu} aria-expanded={drawer} aria-controls={sidebarId} onClick={() => setDrawer(!drawer)} className="@3xl:hidden" />
+      <IconButton icon={collapsed ? PanelLeftOpen : PanelLeftClose} label={collapsed ? copy.expandMenu : copy.collapseMenu} aria-expanded={!collapsed} aria-controls={sidebarId} onClick={() => setCollapsed(!collapsed)} className="@max-3xl:hidden" />
+    </>
+  );
+  const rail = { apps, activeAppId, label: copy.rail, onSelect: onSelectApp };
+  return (
+    <div data-slot="workspace-shell" className={cn("@container relative isolate flex h-full min-h-0 flex-col overflow-hidden bg-page text-ink", className)}>
+      <header>
+        <TopBar siteName={site.name} user={user} detail={userDetail} copy={copy.topBar} actions={actions} />
+        {banner}
+      </header>
+      <div className="flex min-h-0 flex-1">
+        <Rail {...rail} className="p-2 @max-3xl:hidden" />
+        <div id={sidebarId} className={cn("@max-3xl:absolute @max-3xl:inset-y-12 @max-3xl:left-0 @max-3xl:z-20 @max-3xl:bg-surface @max-3xl:shadow-soft", !drawer && "@max-3xl:hidden")}>
+          <Sidebar app={app} activeEntryId={activeEntryId} collapsed={collapsed && !drawer} loading={loading} copy={{ ...copy.sidebar, label: copy.menuLabel(app?.name) }} />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <WorkspaceTabs tabs={tabs} apps={apps} activeTabId={activeTabId} label={copy.tabs} />
+          <main className="min-h-0 flex-1 overflow-auto">{children}</main>
+        </div>
+        <AgentPanel
+          state={panel}
+          messages={agentMessages}
+          copy={copy.agent}
+          onToggle={() => setAgentOpen(!agentOpen)}
+          className={panel === "closed" ? "absolute right-4 bottom-20 z-10" : "@max-3xl:absolute @max-3xl:inset-y-12 @max-3xl:right-0 @max-3xl:z-20 @max-3xl:shadow-soft"}
+        />
+      </div>
+      <BottomBar environment={site.environment} pendingChanges={pendingChanges} runningTasks={runningTasks} agent={agentState === "working" ? "working" : "idle"} copy={copy.bottomBar} />
+      <Rail {...rail} orientation="horizontal" className="bg-surface shadow-ring @3xl:hidden" />
+    </div>
+  );
+}
