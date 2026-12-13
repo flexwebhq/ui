@@ -11,9 +11,9 @@ describe("StatTile", () => {
     expect(screen.getByText("2 expire this week")).toBeTruthy();
   });
 
-  it("links to its list when it has an href, named by label and value", () => {
-    render(<StatTile label="Changes to review" value={5} href="/changes" />);
-    const link = screen.getByRole("link", { name: "Changes to review: 5" });
+  it("links to its list when it has an href, named by its visible text", () => {
+    render(<StatTile label="Changes to review" value={5} hint="3 new today" href="/changes" />);
+    const link = screen.getByRole("link", { name: /^Changes to review\s*5\s*3 new today$/ });
     expect(link.getAttribute("href")).toBe("/changes");
   });
 });

@@ -25,7 +25,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "One number worth a glance on a home: a label, its value (already formatted) and an optional hint. Label and value are a term and its definition. With `href` the whole tile links to the list behind the number and is named \"label: value\".",
+          "One number worth a glance on a home: a label, its value (already formatted) and an optional hint. Label and value are a term and its definition. With `href` the whole tile links to the list behind the number; its accessible name is its visible text (label, value, hint).",
       },
     },
   },

@@ -15,7 +15,7 @@ export type StatTileProps = {
   className?: string;
 };
 
-/** One number worth a glance: a label, its value and an optional hint. With `href` the whole tile is a link. */
+/** One number worth a glance: a label, its value and an optional hint. With `href` the whole tile is a link, named by its visible text. */
 export function StatTile({ label, value, hint, icon, href, className }: StatTileProps) {
   const body = (
     <>
@@ -35,7 +35,7 @@ export function StatTile({ label, value, hint, icon, href, className }: StatTile
   );
   const box = cn("block rounded-md bg-surface p-4 shadow-ring", className);
   return href ? (
-    <a data-slot="stat-tile" href={href} aria-label={`${label}: ${value}`} className={cn(box, "hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent-ink")}>
+    <a data-slot="stat-tile" href={href} className={cn(box, "hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent-ink")}>
       {body}
     </a>
   ) : (
