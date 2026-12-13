@@ -34,7 +34,7 @@ export function AgentPanel({ state, messages, copy, onToggle, className }: Agent
   const id = useId();
   if (state === "closed") {
     return (
-      <IconButton icon={Bot} label={copy.open} variant="primary" size="lg" aria-expanded={false} aria-controls={id} onClick={onToggle} className={cn("rounded-full shadow-md", className)} />
+      <IconButton icon={Bot} label={copy.open} variant="primary" size="lg" aria-expanded={false} aria-controls={id} onClick={onToggle} className={cn("rounded-full shadow-soft", className)} />
     );
   }
   const working = state === "working";

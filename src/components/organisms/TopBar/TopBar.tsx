@@ -46,10 +46,10 @@ export function TopBar({ siteName, user, detail, copy, actions, defaultOpen = fa
             onClick={() => setOpen((value) => !value)}
             className="inline-flex cursor-pointer items-center rounded-md p-1 hover:bg-field"
           >
-            <UserChip name={user.name} detail={detail} avatarUrl={user.avatarUrl} className="@max-md:[&>span:last-child]:hidden" />
+            <UserChip name={user.name} detail={detail} avatarUrl={user.avatarUrl} className="@max-md:[&>span:last-child]:sr-only" />
           </button>
           {open && (
-            <ul id={menuId} aria-label={copy.userMenu} className="absolute right-0 z-10 mt-1 grid w-48 gap-0.5 rounded-md bg-surface p-1 shadow-md">
+            <ul id={menuId} aria-label={copy.userMenu} className="absolute right-0 z-10 mt-1 grid w-48 gap-0.5 rounded-md bg-surface p-1 shadow-soft">
               <li>
                 <a href="/account/profile" className={item}>
                   {copy.profile}
