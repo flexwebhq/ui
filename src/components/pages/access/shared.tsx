@@ -58,3 +58,6 @@ export const roleNames = (ids: readonly string[], roles: readonly AccessRole[], 
   ids.map((id) => roles.find((role) => role.id === id)?.name[locale] ?? id);
 
 export const pick = (copy: Localized, locale: Locale) => copy[locale];
+
+/** Badge tone of each audit retention category. */
+export const AUDIT_TONE = { acl: "neutral", support: "accent", action: "neutral", denial: "bad" } as const;

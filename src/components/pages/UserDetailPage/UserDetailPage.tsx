@@ -6,7 +6,7 @@ import { useCopy, useLocale } from "@/docs/locale";
 import type { AccessRole, AuditEntry as AuditItem, RecordGroup, Resource, SiteUser, Team } from "@/fixtures/access-types";
 import { AccessFrame } from "../access/AccessFrame";
 import { EffectivePermissions } from "../access/EffectivePermissions";
-import { ACCESS_COPY, DataState, formatDate } from "../access/shared";
+import { ACCESS_COPY, AUDIT_TONE, DataState, formatDate } from "../access/shared";
 import { all, useApi, useSend } from "../access/useApi";
 
 export type UserDetailPageProps = {
@@ -47,8 +47,6 @@ const COPY = {
     category: { acl: "Permissions", support: "Support", action: "Action", denial: "Denial" },
   },
 };
-
-export const AUDIT_TONE = { acl: "neutral", support: "accent", action: "neutral", denial: "bad" } as const;
 
 /** F3 User detail: identity, roles and group, login methods and 2FA, effective permissions with "explain", audit tail, "View as". */
 export function UserDetailPage({ userId, onViewAs, onBack }: UserDetailPageProps) {
