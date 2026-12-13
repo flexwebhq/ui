@@ -41,3 +41,10 @@ describe("MultiSelect", () => {
     expect((screen.getByRole("checkbox", { name: /Elena/ }) as HTMLInputElement).disabled).toBe(true);
   });
 });
+
+describe("MultiSelect scrolling", () => {
+  it("lets the keyboard reach the scrollable list even when disabled", () => {
+    render(<MultiSelect label="Roles" options={options} value={[]} onChange={() => {}} disabled />);
+    expect(screen.getByRole("list", { name: "Roles" }).tabIndex).toBe(0);
+  });
+});
