@@ -13,7 +13,7 @@ export type RoleId = "site-admin" | "editor" | "salesperson" | "manager" | "exte
 export type Permission = `${string}:${"read" | "write" | "manage"}`;
 
 /** Lucide icon name (kebab case); the rail maps it to a component. */
-export type AppIcon = "globe" | "file-text" | "clipboard-list" | "contact" | "calculator" | "users" | "user-round";
+export type AppIcon = "globe" | "file-text" | "clipboard-list" | "contact" | "calculator" | "users" | "user-round" | "house";
 
 export type User = {
   id: string;
