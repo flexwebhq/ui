@@ -4,3 +4,4 @@ export { APPS } from "./apps";
 export { BRANDS, type Brand, type BrandAccent, type BrandId } from "./brands";
 export { ROLES, appsFor, can, sessionFor, visibleApps } from "./sessions";
 export { fixtureHandlers, setFixtureRole } from "./handlers";
+export * from "./auth";
