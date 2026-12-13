@@ -55,6 +55,7 @@ npm run test:a11y          # axe-core on every story in every palette (Flexweb a
 | --- | --- |
 | Lint, typecheck and unit tests | Token contrast of all 37 palettes (25 text pairs at 4.5:1, 3 UI pairs at 3:1), registry, generated files, CI matrix list |
 | Storybook build | One static build, shared with the a11y jobs as an artifact |
+| Storybook manager loads | Opens the built Manager UI (`index.html`, not only the preview iframe) in the default state, a family with variants in light, dark and a dark variant, and every accessibility mode; fails on any page or console error or the manager's "Something went wrong" page (`npm run test:manager`, same Playwright setup as `test:a11y`) |
 | a11y (`<family>`), 12 jobs in parallel | Every story in every palette of that family; Flexweb light and dark also in both demo languages; the Flexweb job adds one extra combination, `flexweb/light/light+extras` (RTL, 200 % text, reduced motion, compact density, forced colors all on, language `es`) |
 | CI gate | Succeeds only if every job above succeeded. Branch protection requires it plus "Lint, typecheck and unit tests", so adding a family never touches the protection |
 

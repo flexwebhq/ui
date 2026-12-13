@@ -1,3 +1,5 @@
+// The manager bundle compiles JSX with the classic runtime (React.createElement), so React must be in scope.
+import React from "react";
 import { Select } from "storybook/internal/components";
 import { addons, types, useGlobals } from "storybook/manager-api";
 import { create } from "storybook/theming";
