@@ -93,7 +93,8 @@ export function EffectivePermissions({ user, roles, resources, groups, initial, 
         <Heading level={2} size="lg" id={`${id}-title`}>{copy.title}</Heading>
         <Text size="sm" tone="muted">{copy.description}</Text>
       </div>
-      <div className="overflow-x-auto rounded-md shadow-ring">
+      {/* Read-only table that scrolls sideways: the region takes focus so keyboard users can scroll it. */}
+      <div role="region" aria-label={copy.table} tabIndex={0} className="overflow-x-auto rounded-md shadow-ring">
         <table aria-label={copy.table} className="w-full min-w-[40rem] border-collapse text-sm">
           <thead>
             <tr className="border-b border-line bg-inset text-left text-xs text-ink-2">
