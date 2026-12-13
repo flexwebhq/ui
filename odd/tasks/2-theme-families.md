@@ -159,3 +159,7 @@ S4. Small PRs (~400 authored lines, lock files and generated token data aside): 
   arrive typed (`textSize:200` is a number), fixed in the decorator; a11y Flexweb + extras locally 190/190. Native review
   (RDD) START refused with `lens_context_budget_exceeded` for the whole chain (generated tokens.json); assess found no
   high-risk item, so no review is due.
+- L4 (coordinator, 2026-12-12): add a 'CI gate' aggregator job for branch protection and THIRD_PARTY_NOTICES.md for the
+  upstream palettes. Done in #4 (1a5e88c, ad45729), merged into #5/#6 (force push is blocked by the guard). All 11
+  sources allow redistribution; Gruvbox ships no LICENSE (MIT declared in README/package.json; notice from the same
+  author's gruvbox-community LICENSE.md); tokyonight.nvim is Apache-2.0 with no NOTICE (full text included). CI 15/15 on #4-#6.
