@@ -55,9 +55,9 @@ S4. Your PR's base is `feat/7-state-molecules` (PR #12). When #11/#12 merge, reb
 
 ## Tasks
 
-- T1 (S1, S3) Auth pages (05 Pages): Login, Second factor, Recover password, Accept invitation, Session expired, Account selector; es/en; light/dark; mobile/tablet/desktop.
-- T2 (S1) `play` interaction: login → 2FA → landing.
-- T3 PR(s) with `Closes #8`, Tailscale URL, CI green (`CI gate`), no merge.
+- [x] T1 (S1, S3) Auth pages (05 Pages): Login, Second factor, Recover password, Accept invitation, Session expired, Account selector; es/en; light/dark; mobile/tablet/desktop.
+- [x] T2 (S1) `play` interaction: login → 2FA → landing.
+- [x] T3 PR(s) with `Closes #8`, Tailscale URL, CI green (`CI gate`), no merge.
 
 Chained PRs (S4, ~400 authored lines each, mostly tests and stories):
 - PR A `feat/8-sign-in` (base `feat/7-state-molecules`): atoms TextLink, Divider; molecules PasswordInput, OtpInput, BrandHeader, AccountOption; template AuthLayout.
@@ -69,3 +69,4 @@ Chained PRs (S4, ~400 authored lines each, mostly tests and stories):
 
 - L1 (coordinator, 2026-12-13): launched on top of #7's PR #12 as soon as the story infra was pushed.
 - L2 (hilo, 2026-12-13): decisions. (a) Pages are views with a `status` prop so every state is a deterministic story for the a11y run; the Sign-in flow story is the container that talks to MSW (login, second factor, session) and carries the `play`. (b) The `play` is also run in Vitest through portable stories (`composeStories(...).run()`), with `fetch` answered by the story's own MSW handlers, so CI fails if the flow breaks. (c) Brand variants use the existing brand layer (`data-brand` + `--brand-accent*` on <html>, src/styles/brand.css) from a story decorator; ICYP's AA-safe inks live in its typed brand fixture. (d) Page copy comes from `useCopy` (demo pages); atoms, molecules and the template take text as props. (e) The OTP input is one `one-time-code` field (not six boxes) for screen readers and autofill.
+- L3 (hilo, 2026-12-13): evidence. PR A #14 (`15c10b1`), PR B #16 (`d99fada`), PR C #17 (`e9c1b8f`, `Closes #8`). Local: lint, typecheck, `npm test` (node:test 148, Vitest 59) green; a11y (Playwright image) PR A 292/292, PR B 428/428, PR C 136 stories × 2 modes × 2 languages 544/544. CI `CI gate` green on #14, #16, #17 (runs 49157101958, 49157642052, 49157645809). Review Storybook: http://albk-vm-cap-ash-01.tailfba4bc.ts.net:6108 (head of the chain).
