@@ -31,6 +31,10 @@ export type AgentPanelCopy = {
   newChat: string;
   history: string;
   modeSwitch: string;
+  /** Accessible name of the header button while in side mode (target: lead mode). Falls back to `modeSwitch`. */
+  toLead?: string;
+  /** Accessible name of the header button while in lead mode (target: side mode). Falls back to `modeSwitch`. */
+  toSide?: string;
   /** Empty-state greeting for the user's name. */
   greeting: (name: string) => string;
   /** Empty-state line about what the agent can do. */

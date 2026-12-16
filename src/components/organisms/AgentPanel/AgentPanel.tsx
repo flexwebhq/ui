@@ -1,4 +1,4 @@
-import { Bot, History, PanelRight, Sparkles, SquarePen, X } from "lucide-react";
+import { Bot, History, PanelLeft, PanelRight, Sparkles, SquarePen, X } from "lucide-react";
 import { useId } from "react";
 import { cn } from "@/lib/utils";
 import { Icon } from "../../atoms/Icon/Icon";
@@ -11,6 +11,8 @@ export type { AgentMessage, AgentModel, AgentPanelCopy };
 
 export type AgentPanelProps = {
   state: "closed" | "open" | "working";
+  /** Open layout the header switch leads out of; picks the switch icon and its accessible name. Default `side`. */
+  mode?: "side" | "lead";
   messages: AgentMessage[];
   copy: AgentPanelCopy;
   /** The user's name, for the empty-state greeting. */
@@ -39,7 +41,7 @@ export type AgentPanelProps = {
 
 /** The embedded agent: a floating pill when closed; when open, a full-height panel with header, empty state or messages, and a pinned composer. */
 export function AgentPanel({
-  state, messages, copy, userName = "", context, composerContext, suggestions = [], models, modelId, defaultScrolledUp,
+  state, mode = "side", messages, copy, userName = "", context, composerContext, suggestions = [], models, modelId, defaultScrolledUp,
   onToggle, onNewChat, onHistory, onModeSwitch, onSuggestion, onModelChange, onSend, onAttach, onDictate, className,
 }: AgentPanelProps) {
   const id = useId();
@@ -71,7 +73,7 @@ export function AgentPanel({
           </div>
           <IconButton icon={SquarePen} label={copy.newChat} size="sm" onClick={onNewChat} />
           <IconButton icon={History} label={copy.history} size="sm" onClick={onHistory} />
-          <IconButton icon={PanelRight} label={copy.modeSwitch} size="sm" onClick={onModeSwitch} />
+          <IconButton icon={mode === "lead" ? PanelRight : PanelLeft} label={(mode === "lead" ? copy.toSide : copy.toLead) ?? copy.modeSwitch} size="sm" onClick={onModeSwitch} />
           <IconButton icon={X} label={copy.close} size="sm" aria-expanded aria-controls={id} onClick={onToggle} />
         </div>
         <p className="text-xs text-ink-2">{copy.aclNote}</p>
