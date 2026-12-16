@@ -49,7 +49,8 @@ export function AgentPanel({
     return (
       <button
         type="button"
-        aria-label={copy.open}
+        title={copy.open}
+        aria-keyshortcuts="Meta+L Control+L"
         aria-expanded={false}
         aria-controls={id}
         onClick={onToggle}
@@ -57,7 +58,7 @@ export function AgentPanel({
       >
         <Icon icon={Sparkles} className="text-accent-ink" />
         {copy.title}
-        <kbd className="rounded bg-field px-1.5 py-0.5 font-sans text-xs text-ink-2">{copy.shortcut}</kbd>
+        <kbd aria-hidden className="rounded bg-field px-1.5 py-0.5 font-sans text-xs text-ink-2">{copy.shortcut}</kbd>
       </button>
     );
   }

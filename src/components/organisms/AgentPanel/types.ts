@@ -15,7 +15,7 @@ export type AgentModel = { id: string; label: string };
 export type AgentPanelCopy = {
   /** The agent name, shown in the header and the closed pill. */
   title: string;
-  /** Accessible name of the closed pill; it should contain the visible name. */
+  /** Tooltip of the closed pill (its accessible name is the visible agent name, WCAG 2.5.3). */
   open: string;
   /** The shortcut hint inside the closed pill, for example `⌘L`. */
   shortcut: string;

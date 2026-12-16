@@ -16,7 +16,11 @@ const open = (props: Partial<AgentPanelProps> = {}) => render(<AgentPanel state=
 describe("AgentPanel", () => {
   it("closed is a pill with the shortcut and aria-expanded=false", () => {
     render(<AgentPanel state="closed" messages={messages} copy={copy} />);
-    const pill = screen.getByRole("button", { name: "Open Copilot" });
+    // The accessible name is the visible text (WCAG 2.5.3); the action is the tooltip, the shortcut is aria-keyshortcuts.
+    const pill = screen.getByRole("button", { name: "Copilot" });
+    expect(pill.getAttribute("aria-label")).toBeNull();
+    expect(pill.getAttribute("title")).toBe("Open Copilot");
+    expect(pill.getAttribute("aria-keyshortcuts")).toBe("Meta+L Control+L");
     expect(pill.getAttribute("aria-expanded")).toBe("false");
     expect(pill.getAttribute("aria-controls")).toBeTruthy();
     expect(pill.textContent).toContain("Copilot");
