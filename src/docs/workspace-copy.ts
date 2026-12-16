@@ -8,30 +8,47 @@ import { useCopy } from "./locale";
 export function useWorkspaceCopy(): WorkspaceShellCopy {
   const text = useCopy({
     es: {
+      railChrome: { workspace: "Espacio de trabajo", settings: "Ajustes", organization: "Organización", help: "Ayuda" },
       rail: "Apps", tabs: "Pestañas", menu: "menú", noMenu: "Menú", openMenu: "Abrir menú", closeMenu: "Cerrar menú", collapse: "Contraer barra lateral", expand: "Expandir barra lateral",
       sidebar: { loading: "Cargando el menú", emptyTitle: "Sin entradas", noPermissionTitle: "Sin acceso", noPermissionDescription: "Tu rol no incluye esta app." },
-      topBar: { search: "Buscar", userMenu: "Menú de usuario", profile: "Perfil", preferences: "Preferencias", signOut: "Salir" },
-      environment: { production: "Producción", staging: "Pruebas", development: "Desarrollo" },
-      pending: (n: number) => `${n} cambios pendientes`, tasks: (n: number) => `${n} tareas`, agent: { idle: "Agente en reposo", working: "Agente trabajando", offline: "Agente sin conexión" },
-      status: "Estado del espacio",
-      panel: { title: "Agente", open: "Abrir el agente", close: "Cerrar el agente", messages: "Mensajes", composer: "Escribe al agente", send: "Enviar", working: "El agente está trabajando…" },
+      topBar: {
+        context: "Contexto", environment: { production: "Producción", staging: "Pruebas", development: "Desarrollo" },
+        changesets: (n: number) => (n === 1 ? "1 cambio pendiente" : `${n} cambios pendientes`), jobs: (n: number) => (n === 1 ? "1 tarea" : `${n} tareas`),
+        agent: "Copiloto", toLight: "Cambiar a modo claro", toDark: "Cambiar a modo oscuro",
+        notifications: (n: number) => (n ? `Notificaciones, ${n} sin leer` : "Notificaciones"),
+        userMenu: "Menú de usuario", profile: "Perfil", preferences: "Preferencias", signOut: "Cerrar sesión",
+      },
+      panel: {
+        title: "Copiloto", open: "Abrir el copiloto", shortcut: "⌘L", close: "Cerrar el copiloto", messages: "Mensajes", composer: "Escribile al copiloto", send: "Enviar", working: "El copiloto está trabajando…",
+        aclNote: "Uso los mismos datos que ves", newChat: "Nuevo chat", history: "Historial", modeSwitch: "Cambiar de modo", toLead: "Conversar en grande", toSide: "Copiloto al lado", greeting: (name: string) => `Hola, ${name}`,
+        capabilities: "Puedo buscar y resumir con tus permisos.", agentLabel: "COPILOTO", jumpToLatest: "Ir al último", attach: "Adjuntar", dictate: "Dictar", model: "Modelo", contextLabel: "Contexto actual", hint: "⌘L para alternar · Enter para enviar",
+      },
+      canvas: { title: "Vista previa", count: (n: number) => (n === 1 ? "1 cambio propuesto" : `${n} cambios propuestos`), list: "Cambios propuestos", removed: "quitado", added: "añadido", approve: "Aprobar", discard: "Descartar" },
     },
     en: {
+      railChrome: { workspace: "Workspace", settings: "Settings", organization: "Organization", help: "Help" },
       rail: "Apps", tabs: "Tabs", menu: "menu", noMenu: "Menu", openMenu: "Open menu", closeMenu: "Close menu", collapse: "Collapse sidebar", expand: "Expand sidebar",
       sidebar: { loading: "Loading the menu", emptyTitle: "No entries", noPermissionTitle: "No access", noPermissionDescription: "Your role does not include this app." },
-      topBar: { search: "Search", userMenu: "User menu", profile: "Profile", preferences: "Preferences", signOut: "Sign out" },
-      environment: { production: "Production", staging: "Staging", development: "Development" },
-      pending: (n: number) => `${n} pending changes`, tasks: (n: number) => `${n} tasks`, agent: { idle: "Agent idle", working: "Agent working", offline: "Agent offline" },
-      status: "Workspace status",
-      panel: { title: "Agent", open: "Open the agent", close: "Close the agent", messages: "Messages", composer: "Message the agent", send: "Send", working: "The agent is working…" },
+      topBar: {
+        context: "Context", environment: { production: "Production", staging: "Staging", development: "Development" },
+        changesets: (n: number) => (n === 1 ? "1 pending change" : `${n} pending changes`), jobs: (n: number) => (n === 1 ? "1 job" : `${n} jobs`),
+        agent: "Copilot", toLight: "Switch to light mode", toDark: "Switch to dark mode",
+        notifications: (n: number) => (n ? `Notifications, ${n} unread` : "Notifications"),
+        userMenu: "User menu", profile: "Profile", preferences: "Preferences", signOut: "Sign out",
+      },
+      panel: {
+        title: "Copilot", open: "Open the copilot", shortcut: "⌘L", close: "Close the copilot", messages: "Messages", composer: "Message the copilot", send: "Send", working: "The copilot is working…",
+        aclNote: "I use the same data you see", newChat: "New chat", history: "History", modeSwitch: "Switch mode", toLead: "Lead with the copilot", toSide: "Copilot to the side", greeting: (name: string) => `Hi, ${name}`,
+        capabilities: "I can search and summarize within your permissions.", agentLabel: "COPILOT", jumpToLatest: "Jump to latest", attach: "Attach", dictate: "Dictate", model: "Model", contextLabel: "Current context", hint: "⌘L to toggle · Enter to send",
+      },
+      canvas: { title: "Preview", count: (n: number) => (n === 1 ? "1 proposed change" : `${n} proposed changes`), list: "Proposed changes", removed: "removed", added: "added", approve: "Approve", discard: "Discard" },
     },
   });
   return {
-    rail: text.rail, tabs: text.tabs, menuLabel: (name) => (name ? `${name} ${text.menu}` : text.noMenu),
+    rail: text.rail, tabs: text.tabs, railChrome: text.railChrome, menuLabel: (name) => (name ? `${name} ${text.menu}` : text.noMenu),
     openMenu: text.openMenu, closeMenu: text.closeMenu, collapseMenu: text.collapse, expandMenu: text.expand,
     sidebar: { label: text.noMenu, ...text.sidebar }, topBar: text.topBar,
-    bottomBar: { label: text.status, environment: text.environment, pending: text.pending, tasks: text.tasks, agent: text.agent },
-    agent: text.panel,
+    agent: text.panel, canvas: text.canvas,
   };
 }
 
