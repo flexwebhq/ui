@@ -13,13 +13,19 @@ const copy: WorkspaceShellCopy = {
   collapseMenu: "Collapse sidebar",
   expandMenu: "Expand sidebar",
   sidebar: { label: "Menu", loading: "Loading menu", emptyTitle: "Empty", noPermissionTitle: "No access" },
-  topBar: { search: "Search", userMenu: "User menu", profile: "Profile", preferences: "Preferences", signOut: "Sign out" },
-  bottomBar: {
-    label: "Status",
+  topBar: {
+    context: "Context",
     environment: { production: "Production", staging: "Staging", development: "Development" },
-    pending: (n) => `${n} pending`,
-    tasks: (n) => `${n} tasks`,
-    agent: { idle: "Agent idle", working: "Agent working", offline: "Agent offline" },
+    changesets: (n) => `${n} pending`,
+    jobs: (n) => `${n} jobs`,
+    agent: "Copilot",
+    toLight: "Light",
+    toDark: "Dark",
+    notifications: () => "Notifications",
+    userMenu: "User menu",
+    profile: "Profile",
+    preferences: "Preferences",
+    signOut: "Sign out",
   },
   agent: { title: "Agent", open: "Open agent", close: "Close agent", messages: "Messages", composer: "Message", send: "Send", working: "Working" },
 };
@@ -39,7 +45,9 @@ const shell = (apps: App[], extra: Partial<WorkspaceShellProps> = {}) => (
     user={session.user}
     site={session.site}
     pendingChanges={2}
-    runningTasks={1}
+    runningJobs={1}
+    unreadNotifications={0}
+    mode="light"
     agentState="closed"
     agentMessages={[]}
     copy={copy}
@@ -77,6 +85,24 @@ describe("WorkspaceShell", () => {
     const open = screen.getByRole("button", { name: "Close menu" });
     expect(open.getAttribute("aria-expanded")).toBe("true");
     expect(document.getElementById(open.getAttribute("aria-controls")!)).toBeTruthy();
+  });
+
+  it("puts environment, changesets and jobs in the top bar, with no status region", () => {
+    render(shell(all));
+    const chips = screen.getByRole("group", { name: "Context" });
+    expect(within(chips).getByText("Staging")).toBeTruthy();
+    expect(within(chips).getByRole("button", { name: "2 pending" })).toBeTruthy();
+    expect(within(chips).getByText("1 jobs")).toBeTruthy();
+    expect(screen.queryByRole("region")).toBeNull();
+  });
+
+  it("toggles the agent from the top bar", () => {
+    render(shell(all));
+    const agent = screen.getByRole("button", { name: "Copilot" });
+    expect(agent.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(agent);
+    expect(agent.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("complementary", { name: "Agent" })).toBeTruthy();
   });
 
   it("shows the banner slot and the sidebar skeleton while loading", () => {

@@ -25,14 +25,24 @@ function ShellDemo({ activeAppId, environment, agentState = "closed", defaultCol
   const locale = useLocale();
   const role = useRole();
   const [state, setState] = useState<State>({ status: "loading" });
+  // The mode toggle writes `data-mode` on <html>, the same switch the Mode toolbar uses.
+  const [mode, setMode] = useState<"light" | "dark">(() => (document.documentElement.dataset.mode === "dark" ? "dark" : "light"));
+  const toggleMode = () => {
+    const next = mode === "dark" ? "light" : "dark";
+    document.documentElement.dataset.mode = next;
+    setMode(next);
+  };
   const text = useCopy({
     es: {
       rail: "Apps", tabs: "Pestañas", menu: "menú", noMenu: "Menú", openMenu: "Abrir menú", closeMenu: "Cerrar menú", collapse: "Contraer barra lateral", expand: "Expandir barra lateral",
       sidebar: { loading: "Cargando el menú", emptyTitle: "Sin entradas", noPermissionTitle: "Sin acceso", noPermissionDescription: "Tu rol no incluye esta app." },
-      topBar: { search: "Buscar", userMenu: "Menú de usuario", profile: "Perfil", preferences: "Preferencias", signOut: "Salir" },
-      environment: { production: "Producción", staging: "Pruebas", development: "Desarrollo" },
-      pending: (n: number) => `${n} cambios pendientes`, tasks: (n: number) => `${n} tareas`, agent: { idle: "Agente en reposo", working: "Agente trabajando", offline: "Agente sin conexión" },
-      status: "Estado del espacio",
+      topBar: {
+        context: "Contexto", environment: { production: "Producción", staging: "Pruebas", development: "Desarrollo" },
+        changesets: (n: number) => (n === 1 ? "1 cambio pendiente" : `${n} cambios pendientes`), jobs: (n: number) => (n === 1 ? "1 tarea" : `${n} tareas`),
+        agent: "Copiloto", toLight: "Cambiar a modo claro", toDark: "Cambiar a modo oscuro",
+        notifications: (n: number) => (n ? `Notificaciones, ${n} sin leer` : "Notificaciones"),
+        userMenu: "Menú de usuario", profile: "Perfil", preferences: "Preferencias", signOut: "Cerrar sesión",
+      },
       panel: { title: "Agente", open: "Abrir el agente", close: "Cerrar el agente", messages: "Mensajes", composer: "Escribe al agente", send: "Enviar", working: "El agente está trabajando…" },
       messages: [{ id: "1", from: "user" as const, text: "Resume los tratos de la semana." }, { id: "2", from: "agent" as const, text: "Hay 3 tratos nuevos y 1 cerrado." }],
       title: "Resumen", intro: "Contenido de demostración dentro del único <main> del espacio.", loadingMain: "Cargando el espacio", errorTitle: "No se pudo cargar el espacio", errorBody: "Reintentá en unos minutos.",
@@ -41,10 +51,13 @@ function ShellDemo({ activeAppId, environment, agentState = "closed", defaultCol
     en: {
       rail: "Apps", tabs: "Tabs", menu: "menu", noMenu: "Menu", openMenu: "Open menu", closeMenu: "Close menu", collapse: "Collapse sidebar", expand: "Expand sidebar",
       sidebar: { loading: "Loading the menu", emptyTitle: "No entries", noPermissionTitle: "No access", noPermissionDescription: "Your role does not include this app." },
-      topBar: { search: "Search", userMenu: "User menu", profile: "Profile", preferences: "Preferences", signOut: "Sign out" },
-      environment: { production: "Production", staging: "Staging", development: "Development" },
-      pending: (n: number) => `${n} pending changes`, tasks: (n: number) => `${n} tasks`, agent: { idle: "Agent idle", working: "Agent working", offline: "Agent offline" },
-      status: "Workspace status",
+      topBar: {
+        context: "Context", environment: { production: "Production", staging: "Staging", development: "Development" },
+        changesets: (n: number) => (n === 1 ? "1 pending change" : `${n} pending changes`), jobs: (n: number) => (n === 1 ? "1 job" : `${n} jobs`),
+        agent: "Copilot", toLight: "Switch to light mode", toDark: "Switch to dark mode",
+        notifications: (n: number) => (n ? `Notifications, ${n} unread` : "Notifications"),
+        userMenu: "User menu", profile: "Profile", preferences: "Preferences", signOut: "Sign out",
+      },
       panel: { title: "Agent", open: "Open the agent", close: "Close the agent", messages: "Messages", composer: "Message the agent", send: "Send", working: "The agent is working…" },
       messages: [{ id: "1", from: "user" as const, text: "Summarize this week's deals." }, { id: "2", from: "agent" as const, text: "3 new deals and 1 closed." }],
       title: "Overview", intro: "Demo content inside the workspace's only <main>.", loadingMain: "Loading the workspace", errorTitle: "Could not load the workspace", errorBody: "Try again in a few minutes.",
@@ -96,7 +109,10 @@ function ShellDemo({ activeAppId, environment, agentState = "closed", defaultCol
       userDetail={session && ROLE_NAMES[session.role][locale]}
       site={{ name: session?.site.name ?? "Flexweb", environment: env }}
       pendingChanges={2}
-      runningTasks={agentState === "working" ? 1 : 0}
+      runningJobs={agentState === "working" ? 1 : 0}
+      unreadNotifications={3}
+      mode={mode}
+      onToggleMode={toggleMode}
       agentState={agentState}
       agentMessages={text.messages}
       loading={state.status === "loading"}
@@ -107,7 +123,6 @@ function ShellDemo({ activeAppId, environment, agentState = "closed", defaultCol
         rail: text.rail, tabs: text.tabs, menuLabel: (name) => (name ? `${name} ${text.menu}` : text.noMenu),
         openMenu: text.openMenu, closeMenu: text.closeMenu, collapseMenu: text.collapse, expandMenu: text.expand,
         sidebar: { label: text.noMenu, ...text.sidebar }, topBar: text.topBar,
-        bottomBar: { label: text.status, environment: text.environment, pending: text.pending, tasks: text.tasks, agent: text.agent },
         agent: text.panel,
       }}
     >
@@ -125,7 +140,7 @@ const meta = {
     docs: {
       description: {
         component: [
-          "The workspace: top bar, app **Rail**, **Sidebar** of the active app, **WorkspaceTabs**, one `<main>`, **BottomBar**, **AgentPanel** and an optional banner slot. It lays out with container queries on its own width.",
+          "The workspace: the **TopBar** card (context chips: environment, pending changesets, jobs; global actions: agent, light/dark, notifications), app **Rail**, **Sidebar** of the active app, **WorkspaceTabs**, one `<main>`, **AgentPanel** and an optional banner slot. There is no bottom bar (owner direction, 2026-12-16). It lays out with container queries on its own width.",
           "- From `@3xl` the rail is a column beside the sidebar (collapsible from the top bar; collapsed by default on tablet). Below it the rail becomes the bottom navigation and the sidebar a drawer opened from the menu button (`aria-expanded`, `aria-controls`).",
           "- **ACL rule**: the shell takes the visible `apps` and never checks permissions. Rail, sidebar and tabs all follow that list, so an app that is not in it appears nowhere; if the active app is missing the sidebar shows its no-permission state. Change the Role toolbar, or see *Without CRM*.",
           "- Data arrives through MSW (`/api/v1/session`, `/api/v1/apps`) in the toolbar language; stories cover data, loading, error, no permission, agent working, staging banner and three viewports.",
