@@ -1,5 +1,6 @@
 import { Mic, Paperclip, Send } from "lucide-react";
 import { useState, type KeyboardEvent } from "react";
+import { cn } from "@/lib/utils";
 import { IconButton } from "../../atoms/IconButton/IconButton";
 import type { AgentModel, AgentPanelCopy } from "./types";
 
@@ -15,10 +16,13 @@ export type AgentComposerProps = {
   onSend?: (text: string) => void;
   onAttach?: () => void;
   onDictate?: () => void;
+  /** Visible lines of the input; the home's large composer uses more. */
+  rows?: number;
+  className?: string;
 };
 
 /** The composer pinned at the bottom: context chip, attach, dictation, optional model picker, send and a hint line. */
-export function AgentComposer({ copy, working, context, models, modelId, onModelChange, onSend, onAttach, onDictate }: AgentComposerProps) {
+export function AgentComposer({ copy, working, context, models, modelId, onModelChange, onSend, onAttach, onDictate, rows = 2, className }: AgentComposerProps) {
   const [text, setText] = useState("");
   const submit = () => {
     const value = text.trim();
@@ -38,7 +42,7 @@ export function AgentComposer({ copy, working, context, models, modelId, onModel
         event.preventDefault();
         submit();
       }}
-      className="grid gap-1.5 p-2"
+      className={cn("grid gap-1.5 p-2", className)}
     >
       <div className="grid gap-1.5 rounded-lg bg-field p-2 shadow-ring">
         {context && (
@@ -49,7 +53,7 @@ export function AgentComposer({ copy, working, context, models, modelId, onModel
         <textarea
           aria-label={copy.composer}
           placeholder={copy.composer}
-          rows={2}
+          rows={rows}
           value={text}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={onKeyDown}
