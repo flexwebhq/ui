@@ -17,11 +17,11 @@ const meta = {
     docs: {
       description: {
         component:
-          "A short status or count next to a title, row or tab. Keep it to one or two words. Tones: `neutral` for plain states, `accent` for highlighted ones, `ok` and `bad` for outcomes, and `solid` for counts. Color is never the only signal: the word (or an icon with text) carries the meaning.",
+          "A short status or count next to a title, row or tab. Keep it to one or two words. Tones: `neutral` for plain states, `accent` for highlighted ones, `ok` and `bad` for outcomes, `solid` for counts and `outline` for categories (uppercase). A status is a filled tone with `dot`. Color is never the only signal: the word (or an icon with text) carries the meaning.",
       },
     },
   },
-  argTypes: { tone: { control: "select", options: ["neutral", "accent", "ok", "bad", "solid"] } },
+  argTypes: { tone: { control: "select", options: ["neutral", "accent", "ok", "bad", "solid", "outline"] } },
   render: (args) => <Demo {...args} />,
 } satisfies Meta<typeof Badge>;
 
@@ -60,3 +60,7 @@ export const Bad: Story = {
   },
 };
 export const Count: Story = { args: { tone: "solid", children: "3" } };
+/** A category: outlined and uppercase. */
+export const Category: Story = { args: { tone: "outline" } };
+/** A status: a filled tone with a leading dot. */
+export const Status: Story = { args: { tone: "accent", dot: true } };
