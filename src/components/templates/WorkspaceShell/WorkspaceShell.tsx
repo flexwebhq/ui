@@ -4,7 +4,6 @@ import type { App, Site, User } from "@/fixtures/types";
 import { cn } from "@/lib/utils";
 import { IconButton } from "../../atoms/IconButton/IconButton";
 import { AgentPanel, type AgentMessage, type AgentPanelCopy } from "../../organisms/AgentPanel/AgentPanel";
-import { BottomBar, type BottomBarCopy } from "../../organisms/BottomBar/BottomBar";
 import { Rail } from "../../organisms/Rail/Rail";
 import { Sidebar, type SidebarCopy } from "../../organisms/Sidebar/Sidebar";
 import { TopBar, type TopBarCopy } from "../../organisms/TopBar/TopBar";
@@ -23,7 +22,6 @@ export type WorkspaceShellCopy = {
   expandMenu: string;
   sidebar: SidebarCopy;
   topBar: TopBarCopy;
-  bottomBar: BottomBarCopy;
   agent: AgentPanelCopy;
 };
 
@@ -37,8 +35,12 @@ export type WorkspaceShellProps = {
   user: Pick<User, "name" | "avatarUrl">;
   userDetail?: string;
   site: Pick<Site, "name" | "environment">;
+  /** Context chips of the top bar. */
   pendingChanges: number;
-  runningTasks: number;
+  runningJobs: number;
+  unreadNotifications: number;
+  mode: "light" | "dark";
+  onToggleMode?: () => void;
   agentState: "closed" | "open" | "working";
   agentMessages: AgentMessage[];
   copy: WorkspaceShellCopy;
@@ -57,13 +59,13 @@ export type WorkspaceShellProps = {
 };
 
 /**
- * The workspace: top bar, app rail, active app menu, tabs, content, status bar and agent panel. At `@3xl` and above the
+ * The workspace: top bar card (context chips and global actions), app rail, active app menu, tabs, content and agent panel. At `@3xl` and above the
  * rail is a column beside the sidebar; below it the rail is the bottom navigation and the sidebar a drawer. Layout follows
  * the shell's own width (container queries), not the window.
  */
 export function WorkspaceShell({
-  apps, activeAppId, activeEntryId, tabs, activeTabId, user, userDetail, site, pendingChanges, runningTasks,
-  agentState, agentMessages, copy, loading = false, defaultCollapsed = false, defaultDrawerOpen = false, banner, onSelectApp, children, className,
+  apps, activeAppId, activeEntryId, tabs, activeTabId, user, userDetail, site, pendingChanges, runningJobs,
+  unreadNotifications, mode, onToggleMode,  agentState, agentMessages, copy, loading = false, defaultCollapsed = false, defaultDrawerOpen = false, banner, onSelectApp, children, className,
 }: WorkspaceShellProps) {
   const [drawer, setDrawer] = useState(defaultDrawerOpen);
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
@@ -80,13 +82,27 @@ export function WorkspaceShell({
   const rail = { apps, activeAppId, label: copy.rail, onSelect: onSelectApp };
   return (
     <div data-slot="workspace-shell" className={cn("@container relative isolate flex h-full min-h-0 flex-col overflow-hidden bg-page text-ink", className)}>
-      <header>
-        <TopBar siteName={site.name} user={user} detail={userDetail} copy={copy.topBar} actions={actions} />
+      <header className="p-2 pb-0">
+        <TopBar
+          siteName={site.name}
+          environment={site.environment}
+          pendingChanges={pendingChanges}
+          runningJobs={runningJobs}
+          unreadNotifications={unreadNotifications}
+          mode={mode}
+          agentOpen={agentOpen}
+          user={user}
+          detail={userDetail}
+          copy={copy.topBar}
+          leading={actions}
+          onAgent={() => setAgentOpen(!agentOpen)}
+          onToggleMode={onToggleMode}
+        />
         {banner}
       </header>
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
         <Rail {...rail} className="p-2 @max-3xl:hidden" />
-        <div id={sidebarId} className={cn("@max-3xl:absolute @max-3xl:inset-y-12 @max-3xl:left-0 @max-3xl:z-20 @max-3xl:bg-surface @max-3xl:shadow-soft", !drawer && "@max-3xl:hidden")}>
+        <div id={sidebarId} className={cn("@max-3xl:absolute @max-3xl:inset-y-0 @max-3xl:left-0 @max-3xl:z-20 @max-3xl:bg-surface @max-3xl:shadow-soft", !drawer && "@max-3xl:hidden")}>
           <Sidebar app={app} activeEntryId={activeEntryId} collapsed={collapsed && !drawer} loading={loading} copy={{ ...copy.sidebar, label: copy.menuLabel(app?.name) }} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
@@ -98,10 +114,9 @@ export function WorkspaceShell({
           messages={agentMessages}
           copy={copy.agent}
           onToggle={() => setAgentOpen(!agentOpen)}
-          className={panel === "closed" ? "absolute right-4 bottom-20 z-10" : "@max-3xl:absolute @max-3xl:inset-y-12 @max-3xl:right-0 @max-3xl:z-20 @max-3xl:shadow-soft"}
+          className={panel === "closed" ? "absolute right-4 bottom-4 z-10" : "@max-3xl:absolute @max-3xl:inset-y-0 @max-3xl:right-0 @max-3xl:z-20 @max-3xl:shadow-soft"}
         />
       </div>
-      <BottomBar environment={site.environment} pendingChanges={pendingChanges} runningTasks={runningTasks} agent={agentState === "working" ? "working" : "idle"} copy={copy.bottomBar} />
       <Rail {...rail} orientation="horizontal" className="bg-surface shadow-ring @3xl:hidden" />
     </div>
   );
