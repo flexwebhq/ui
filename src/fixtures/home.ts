@@ -129,6 +129,28 @@ export const HOME_PENDING: PendingFixture[] = [
   { id: "answer-quote", appId: "quotes", permission: "quotes:read", kind: "task", title: l("Responder la cotización Q-1042", "Answer quote Q-1042"), meta: l("Vence el viernes", "Due Friday"), status: st("Pendiente", "Pending", "accent"), href: "/quotes/q-1042", roles: ["external-client"] },
 ];
 
+/** `GET /api/v1/home/suggestions` (items of `data`): what the agent offers on the home, only from apps the session can see. */
+export type HomeSuggestion = { id: string; appId: string; text: string };
+
+type SuggestionFixture = { id: string; appId: string; permission: Permission; title: Localized; roles: RoleId[] };
+
+// Three or four per role. The agent uses the user's permissions, so a suggestion of an app the role cannot see is never offered.
+export const HOME_SUGGESTIONS: SuggestionFixture[] = [
+  { id: "invite-user", appId: "users", permission: "users:manage", title: l("Invitá a una persona al equipo", "Invite someone to the team"), roles: ["site-admin"] },
+  { id: "review-changes", appId: "pages", permission: "pages:read", title: l("¿Qué cambios esperan revisión?", "Which changes are waiting for review?"), roles: ["site-admin", "editor"] },
+  { id: "installed-apps", appId: "website", permission: "website:manage", title: l("¿Qué apps hay instaladas?", "Which apps are installed?"), roles: ["site-admin"] },
+  { id: "deals-week", appId: "crm", permission: "crm:read", title: l("Resumí los tratos de la semana", "Summarize this week's deals"), roles: ["site-admin", "salesperson", "manager"] },
+  { id: "translate-page", appId: "pages", permission: "pages:write", title: l("Traducí la página Servicios al inglés", "Translate the Services page to Spanish"), roles: ["editor"] },
+  { id: "publish-draft", appId: "pages", permission: "pages:write", title: l("Publicá el borrador de Servicios", "Publish the Services draft"), roles: ["editor"] },
+  { id: "draft-quote", appId: "quotes", permission: "quotes:read", title: l("Armá una cotización para Café Alameda", "Draft a quote for Café Alameda"), roles: ["salesperson"] },
+  { id: "team-pipeline", appId: "crm", permission: "crm:manage", title: l("¿Cómo viene el embudo del equipo?", "How is the team's pipeline doing?"), roles: ["manager"] },
+  { id: "open-quotes", appId: "quotes", permission: "quotes:read", title: l("Listá las cotizaciones abiertas", "List the open quotes"), roles: ["manager"] },
+  { id: "follow-up", appId: "crm", permission: "crm:write", title: l("¿A qué clientes no llamé esta semana?", "Which clients have I not called this week?"), roles: ["salesperson"] },
+  { id: "quote-status", appId: "quotes", permission: "quotes:read", title: l("¿En qué estado está mi cotización Q-1042?", "What is the status of my quote Q-1042?"), roles: ["external-client"] },
+  { id: "quote-compare", appId: "quotes", permission: "quotes:read", title: l("Compará mis dos últimas cotizaciones", "Compare my last two quotes"), roles: ["external-client"] },
+  { id: "quote-question", appId: "quotes", permission: "quotes:read", title: l("Preguntá por los plazos de entrega", "Ask about delivery times"), roles: ["external-client"] },
+];
+
 /** The home's own entry in the rail and its sidebar menu: everyone has a home, so it needs no permission. */
 export const HOME_APP: Record<Locale, App> = {
   es: { id: "home", icon: "house", name: "Inicio", menu: [{ id: "today", label: "Hoy", path: "/", permission: "home:read" }] },
@@ -167,4 +189,9 @@ export function homeCardDataFor(role: RoleId, id: string, locale: Locale): HomeC
 /** What a role has to do today, only from apps it can see. */
 export function homePendingFor(role: RoleId, locale: Locale): PendingEntry[] {
   return HOME_PENDING.filter((row) => shows(role, row) && forRole(role, row)).map((row) => ({ ...item(row, locale), appId: row.appId }));
+}
+
+/** What the agent suggests on a role's home, only from apps it can see. */
+export function homeSuggestionsFor(role: RoleId, locale: Locale): HomeSuggestion[] {
+  return HOME_SUGGESTIONS.filter((row) => shows(role, row) && forRole(role, row)).map((row) => ({ id: row.id, appId: row.appId, text: row.title[locale] }));
 }

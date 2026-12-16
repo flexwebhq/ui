@@ -2,7 +2,7 @@
 import { setupServer } from "msw/node";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { setFixtureRole } from "./handlers";
-import { HOME_CARDS, HOME_PENDING, homeCardDataFor, homeCardsFor, homePendingFor } from "./home";
+import { HOME_CARDS, HOME_PENDING, HOME_SUGGESTIONS, homeCardDataFor, homeCardsFor, homePendingFor, homeSuggestionsFor } from "./home";
 import { homeHandlers } from "./homeHandlers";
 import { appsFor, ROLES } from "./sessions";
 
@@ -39,8 +39,21 @@ describe("home fixtures", () => {
     expect(homeCardDataFor("editor", "nope", "es")).toBeUndefined();
   });
 
+  it("suggests to the agent only what the role's apps allow, three or four per role", () => {
+    for (const role of ROLES) {
+      const visible = new Set(appsFor(role, "es").map((app) => app.id));
+      const suggestions = homeSuggestionsFor(role, "es");
+      expect(suggestions.length, role).toBeGreaterThanOrEqual(3);
+      expect(suggestions.length, role).toBeLessThanOrEqual(4);
+      for (const suggestion of suggestions) expect(visible, `${role}: ${suggestion.id}`).toContain(suggestion.appId);
+    }
+    expect(homeSuggestionsFor("editor", "es").some((suggestion) => suggestion.appId === "crm")).toBe(false);
+    expect(homeSuggestionsFor("salesperson", "es").some((suggestion) => suggestion.appId === "users")).toBe(false);
+    expect(homeSuggestionsFor("external-client", "en").map((suggestion) => suggestion.appId)).toEqual(["quotes", "quotes", "quotes"]);
+  });
+
   it("has copy in both languages", () => {
-    for (const row of [...HOME_CARDS.flatMap((card) => [card, ...card.items]), ...HOME_PENDING]) {
+    for (const row of [...HOME_CARDS.flatMap((card) => [card, ...card.items]), ...HOME_PENDING, ...HOME_SUGGESTIONS]) {
       const text = "title" in row ? row.title : undefined;
       expect(text?.es && text.en, row.id).toBeTruthy();
     }
@@ -61,6 +74,8 @@ describe("homeHandlers", () => {
     expect(quotes.items[0].title).toBe("Q-1042 · Letreros de fachada");
     const pending = await (await fetch("http://x/api/v1/home/pending")).json();
     expect(pending.data.map((entry: { id: string }) => entry.id)).toEqual(["call-client", "agent-summary"]);
+    const suggestions = await (await fetch("http://x/api/v1/home/suggestions", { headers: { "accept-language": "en" } })).json();
+    expect(suggestions.data).toEqual(homeSuggestionsFor("salesperson", "en"));
     setFixtureRole("site-admin");
   });
 });

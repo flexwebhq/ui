@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { fixtureRole } from "./handlers";
-import { homeCardDataFor, homeCardsFor, homePendingFor } from "./home";
+import { homeCardDataFor, homeCardsFor, homePendingFor, homeSuggestionsFor } from "./home";
 import type { Locale } from "./types";
 
 const toLocale = (header: string | null): Locale => (header?.toLowerCase().startsWith("en") ? "en" : "es");
@@ -16,5 +16,8 @@ export const homeHandlers = [
   }),
   http.get("*/api/v1/home/pending", ({ request }) =>
     HttpResponse.json({ data: homePendingFor(fixtureRole(), toLocale(request.headers.get("accept-language"))) }),
+  ),
+  http.get("*/api/v1/home/suggestions", ({ request }) =>
+    HttpResponse.json({ data: homeSuggestionsFor(fixtureRole(), toLocale(request.headers.get("accept-language"))) }),
   ),
 ];
