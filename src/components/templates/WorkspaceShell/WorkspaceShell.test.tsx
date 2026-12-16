@@ -104,7 +104,7 @@ describe("WorkspaceShell", () => {
   it("starts closed with the floating pill", () => {
     const { container } = render(shell(all));
     expect(container.firstElementChild?.getAttribute("data-agent-mode")).toBe("closed");
-    expect(screen.getByRole("button", { name: "Open agent" })).toBeTruthy();
+    expect(screen.getByTitle("Open agent").getAttribute("aria-keyshortcuts")).toBe("Meta+L Control+L");
     expect(screen.queryByRole("complementary", { name: "Agent" })).toBeNull();
   });
 
