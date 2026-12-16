@@ -55,6 +55,8 @@ S3. Reuse the #7 infrastructure and shell (MSW per-story handlers, `src/fixtures
 
 S4. The PR base is `feat/7-shell-template` (PR #19). When the #7 chain merges, rebase onto `main` (merge if the guard blocks force push) and retarget. Small chained PRs (~400 authored lines). The Storybook manager (index.html) must load without console errors.
 
+S5. Coordinator (2026-12-16), verbatim: "Hacé un PR nuevo encima de tu #21 después de mergear feat/7-agent-modes en tu rama (merge, no force push): Inicio arranca con el agente al centro (composer grande '¿Qué necesitás hoy?' reusando el composer del AgentPanel, sugerencias por rol, después pendientes); reemplazá StatTile/DashboardCard por MetricCard/TableCard del #7 donde corresponda, sin duplicar. CI gate verde, Storybook por Tailscale en 6109 reconstruido una vez al final."
+
 ## Tasks
 
 - T1a (S1, S3) PR A (`feat/9-home-by-role`, base `feat/7-shell-template`): the missing components, tests first — 02 Molecules StatTile, PendingItem, SectionHeader, RoleBadge; 03 Organisms DashboardCard (the app-contributed card slot: data, loading, error, no permission).
@@ -62,8 +64,12 @@ S4. The PR base is `feat/7-shell-template` (PR #19). When the #7 chain merges, r
 - T2 (S1) in PR B: `play` test, switching the role changes the visible apps (menu and cards).
 - T3 PRs with the Tailscale URL (port 6109), CI gate green, last PR `Closes #9`, no merge; report with `hilo ask`.
 
+- T4 (S5, S1) PR C (`feat/9-home-agent-center`, base `feat/9-home-pages`): merge `origin/feat/7-agent-modes` (no force push); HomePage leads with the agent (large `AgentComposer`, role suggestions filtered by the ACL from `GET /api/v1/home/suggestions`, then pending); stats become `MetricCard`s and `StatTile` is removed; `DashboardCard` stays as the app card slot (its loading/error/403 states have no #7 equivalent); stories on the new shell (no BottomBar); tests and play updated.
+- T5 (S5) PR C to CI gate green, Storybook on 6109 rebuilt once at the end, report with `hilo ask` (≤5 lines).
+
 ## Log
 
 - L1 (coordinator, 2026-12-13): launched on top of #7's PR #19 once the #7 chain was complete.
 - L2 (hilo, 2026-12-13): PR A = #20 (`feat/9-home-by-role`: d0e3f6d components, 51791ed a11y fix — linked StatTile named by its visible text), CI gate green. PR B (`feat/9-home-pages`, on A): c0c3d0d fixtures (`src/fixtures/home.ts`, `homeHandlers.ts`, additive `fixtureRole()` getter and `house` app icon), 0d9222c HomePage + `src/docs/workspace-copy.ts`, 5d4c21b `05 Pages/Home` stories (4 roles × data/tablet/mobile/empty/loading/error/no-permission + external client account area) and RoleSwitch play. Decision: the play switches role with an in-story select (the Role toolbar cannot be driven from a play), and runs in CI through portable stories (`HomePage.stories.test.tsx`); mutation check: granting the editor `crm:read` makes it fail. Local a11y runs in the Playwright Docker image (host lacks libatk).
 - L3 (owner on #9, 2026-12-16, verbatim): "Owner direction (2026-12-16): Home starts with the agent at the center (large composer, role-based suggestions, then pending items). Agent modes and shell structure: see the comment on #7." The #7 comment (same date) removes the bottom bar (environment, changesets and jobs become top-bar chips; agent state lives in the agent panel) and adds MetricCard/TableCard content anatomy and the AgentPanel with lead/side/closed modes; that chain is PRs #32-#36 (head `feat/7-agent-modes`). PRs #20/#21 still target the old shell (BottomBar). Hilo resumed after hibernation and asked the coordinator before rebasing.
+- L4 (coordinator, 2026-12-16): S5. Owner's #7 comment of 2026-12-16 (verbatim in flexwebhq/ui#7) is the shell direction summarized in L3. Merge commit 7693d23 (conflict only in `organisms/index.ts`: BottomBar export dropped, DashboardCard kept).
