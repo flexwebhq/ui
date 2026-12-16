@@ -7,7 +7,6 @@ export { PendingItem, type PendingItemProps } from "./PendingItem/PendingItem";
 export { RoleBadge, type RoleBadgeProps } from "./RoleBadge/RoleBadge";
 export { SectionHeader, type SectionHeaderProps } from "./SectionHeader/SectionHeader";
 export { Skeleton, type SkeletonProps } from "./Skeleton/Skeleton";
-export { StatTile, type StatTileProps } from "./StatTile/StatTile";
 export { Tab, type TabProps } from "./Tab/Tab";
 export { UserChip, initials, type UserChipProps } from "./UserChip/UserChip";
 export { UserMenu, type UserMenuCopy, type UserMenuProps } from "./UserMenu/UserMenu";
