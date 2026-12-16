@@ -1,0 +1,67 @@
+# 9 — Pages: F2 Inicio por rol
+
+GitHub: flexwebhq/ui#9 · Branch: `feat/9-home-by-role` (based on `feat/7-shell-template`, PR #19, the head of the #7 chain) · Worktree: `/data/Projects/flexwebhq/ui-worktrees/9-home-by-role`.
+Repo rules: `AGENTS.md` (review over Tailscale on port 6109). Read until `## Log`.
+
+## Specs
+
+S1. Issue #9, verbatim:
+
+Title: Pages: F2 Inicio por rol (home per role, ACL-built menu)
+
+Linear: FLX-63
+Depends on: the #7 (Workspace shell organisms) issue (rail, sidebar, tabs, bottom bar, agent panel).
+
+## Why
+F2 "Inicio por rol": in one screen each person sees what they need to do today. Key rule: everything is **closed by default; if a user has no permission for an app, that app appears nowhere** (menu, cards, search, agent tools). The menu is built from the ACL.
+
+## Scope
+Page stories under `05 Pages/Home`, one per role, on the ICYP site:
+- **Site administrator home**: users and pending invitations, changes to review, installed apps, agent tasks.
+- **Editor home**: Pages and media, changes to review; no CRM.
+- **Salesperson home**: Quotiva (own clients, own quotes), tasks; no user admin.
+- **External client home**: only their quotes (minimal workspace); also as account area of the public site.
+- Parts: ACL-built menu, **app-contributed cards** (card slot component), pending list (changes to review, agent tasks), bottom bar (environment, pending changes, tasks, agent status).
+- States per page: empty (new site, nothing installed), loading, data, error, no permission (a card whose data call returns 403 degrades; no ghost app).
+- Per-role variants prove that a missing permission removes the app from every place.
+- Mobile, tablet, desktop (bottom navigation on mobile).
+- Missing components besides the shell: dashboard card, stat tile, pending list item, section header, role badge.
+- `play` test: switching the role parameter changes the visible apps.
+- Data: MSW + typed fixtures; copy es/en.
+
+## Out of scope
+- Real card data from apps, agent behavior (F5), notifications.
+
+## Done when
+- Four role homes render in all states, light/dark, es/en and three viewports; a11y passes; the role-switch `play` test passes.
+- [ ] Follow-up: validate fixtures against the `spec` schemas for `GET /me/permissions` once the REST contract lands (flexwebhq/spec#5).
+
+## Common rules (apply to every screen)
+- **States** for each screen: empty, loading, data, error, no permission.
+- **Responsive**: mobile, tablet and desktop viewports for every page story.
+- **Data**: MSW handlers with **typed fixtures** (TypeScript types mirroring the future spec schemas). Stories never call a real API.
+- **Copy**: Spanish and English through the existing `es`/`en` locale toolbar; demo copy exists in both.
+- **Themes**: light and dark in every family (existing Theme/Mode toolbar); a11y addon passes; tokens only.
+- Each page story is `tags: ["autodocs"]` under `05 Pages/...`, with `parameters.docs.description.component`.
+- Existing today (do not duplicate): atoms Button, IconButton, Icon, Input, Badge, Text, Heading; no molecules or organisms yet. The themes work (#2, PRs #4-#6) is independent.
+- Review flow per AGENTS.md: small PRs (~400 lines), Storybook of the branch served over Tailscale.
+- Flows come from the Linear doc "Mapa de flujos (borrador)"; the ACL model from "Propuesta: usuarios, roles y ACL" (FLX-45).
+
+### Comments
+
+S2. Chief Orchestrator (2026-12-13): owner wants the pages painted now. Typed MSW fixtures; validation against the `spec` JSON Schemas stays a follow-up checkbox (spec coordinator will say when flexwebhq/spec #2/#3 merge).
+
+S3. Reuse the #7 infrastructure and shell (MSW per-story handlers, `src/fixtures/`, useCopy/useLocale, Role toolbar, viewport presets, molecules, organisms, WorkspaceShell template). Never duplicate it; if something is missing there, ask the coordinator with `hilo ask`. Another hilo works in parallel on the sibling page issue (#9 F2 / #10 F3) on the same base: keep shared fixtures additive and in separate files to avoid conflicts.
+
+S4. The PR base is `feat/7-shell-template` (PR #19). When the #7 chain merges, rebase onto `main` (merge if the guard blocks force push) and retarget. Small chained PRs (~400 authored lines). The Storybook manager (index.html) must load without console errors.
+
+## Tasks
+
+- T1a (S1, S3) PR A (`feat/9-home-by-role`, base `feat/7-shell-template`): the missing components, tests first — 02 Molecules StatTile, PendingItem, SectionHeader, RoleBadge; 03 Organisms DashboardCard (the app-contributed card slot: data, loading, error, no permission).
+- T1b (S1-S3) PR B (`feat/9-home-pages`, on A): home fixtures and MSW handlers in their own files (`src/fixtures/home*.ts`, additive), 05 Pages/Home: four role homes (site admin, editor, salesperson, external client + account area) with empty, loading, data, error, no permission; mobile/tablet/desktop; es/en.
+- T2 (S1) in PR B: `play` test, switching the role changes the visible apps (menu and cards).
+- T3 PRs with the Tailscale URL (port 6109), CI gate green, last PR `Closes #9`, no merge; report with `hilo ask`.
+
+## Log
+
+- L1 (coordinator, 2026-12-13): launched on top of #7's PR #19 once the #7 chain was complete.
