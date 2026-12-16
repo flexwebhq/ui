@@ -28,7 +28,11 @@ const copy: WorkspaceShellCopy = {
     preferences: "Preferences",
     signOut: "Sign out",
   },
-  agent: { title: "Agent", open: "Open agent", close: "Close agent", messages: "Messages", composer: "Message", send: "Send", working: "Working" },
+  agent: {
+    title: "Agent", open: "Open agent", shortcut: "⌘L", close: "Close agent", messages: "Messages", composer: "Message", send: "Send", working: "Working",
+    aclNote: "I use the same data you see", newChat: "New chat", history: "History", modeSwitch: "Switch mode", greeting: (name) => `Hi ${name}`,
+    capabilities: "I can help.", agentLabel: "AGENT", jumpToLatest: "Jump to latest", attach: "Attach", dictate: "Dictate", model: "Model", contextLabel: "Context", hint: "⌘L to toggle",
+  },
 };
 const session = sessionFor("site-admin");
 const all = appsFor("site-admin", "en");
