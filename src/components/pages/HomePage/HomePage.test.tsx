@@ -1,9 +1,13 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Button } from "../../atoms/Button/Button";
 import { HomePage, type HomePageCopy, type HomePageProps } from "./HomePage";
 
 const copy: HomePageCopy = {
+  agent: "Agent",
+  suggestions: "Suggestions",
+  composer: { composer: "What do you need today?", send: "Send", attach: "Attach", dictate: "Dictate", model: "Model", contextLabel: "Current context", hint: "⌘L to toggle · Enter to send" },
+  metrics: "Your numbers",
   cards: "Your apps",
   pending: "For today",
   pendingCount: (n) => `${n} pending`,
@@ -27,6 +31,7 @@ const base: HomePageProps = {
     { id: "b", title: "Resend invitation" },
   ],
   copy,
+  suggestions: ["Summarize this week's deals", "Invite someone to the team"],
   children: <p>card content</p>,
 };
 
@@ -40,13 +45,59 @@ describe("HomePage", () => {
     expect(screen.getByText("card content")).toBeTruthy();
     expect(screen.getByRole("heading", { level: 2, name: "For today" })).toBeTruthy();
     expect(screen.getByLabelText("2 pending")).toBeTruthy();
-    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(within(screen.getByRole("list", { name: "For today" })).getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it("leads with the agent: a large composer, then the role's suggestions, then the pending list", () => {
+    render(<HomePage {...base} />);
+    const agent = screen.getByRole("region", { name: "Agent" });
+    const composer = screen.getByRole("textbox", { name: "What do you need today?" });
+    expect(agent.contains(composer)).toBe(true);
+    expect(composer.getAttribute("rows")).toBe("3");
+    const suggestions = screen.getByRole("list", { name: "Suggestions" });
+    expect(agent.contains(suggestions)).toBe(true);
+    expect(screen.getAllByRole("button", { name: /deals|Invite/ }).map((button) => button.textContent)).toEqual(base.suggestions);
+    const pending = screen.getByRole("heading", { level: 2, name: "For today" });
+    const cards = screen.getByRole("heading", { level: 2, name: "Your apps" });
+    expect(composer.compareDocumentPosition(suggestions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(suggestions.compareDocumentPosition(pending) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(pending.compareDocumentPosition(cards) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("sends the composer text and the chosen suggestion to the agent", () => {
+    const onSend = vi.fn();
+    const onSuggestion = vi.fn();
+    render(<HomePage {...base} onSend={onSend} onSuggestion={onSuggestion} />);
+    const composer = screen.getByRole("textbox", { name: "What do you need today?" });
+    fireEvent.change(composer, { target: { value: "Draft a quote" } });
+    fireEvent.keyDown(composer, { key: "Enter" });
+    expect(onSend).toHaveBeenCalledWith("Draft a quote");
+    fireEvent.click(screen.getByRole("button", { name: "Invite someone to the team" }));
+    expect(onSuggestion).toHaveBeenCalledWith("Invite someone to the team");
+  });
+
+  it("keeps the agent available while the home loads or fails, and leaves out an empty suggestion list", () => {
+    const { rerender } = render(<HomePage {...base} status="loading" suggestions={[]} />);
+    expect(screen.getByRole("textbox", { name: "What do you need today?" })).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "Suggestions" })).toBeNull();
+    rerender(<HomePage {...base} status="error" />);
+    expect(screen.getByRole("textbox", { name: "What do you need today?" })).toBeTruthy();
+  });
+
+  it("shows the metrics section only with metrics, between pending and the app cards", () => {
+    const { rerender } = render(<HomePage {...base} />);
+    expect(screen.queryByRole("heading", { name: "Your numbers" })).toBeNull();
+    rerender(<HomePage {...base} metrics={<p>metric</p>} />);
+    const metrics = screen.getByRole("heading", { level: 2, name: "Your numbers" });
+    expect(screen.getByText("metric")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "For today" }).compareDocumentPosition(metrics) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(metrics.compareDocumentPosition(screen.getByRole("heading", { name: "Your apps" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("says when nothing is pending", () => {
     render(<HomePage {...base} pending={[]} />);
     expect(screen.getByText("Nothing for today.")).toBeTruthy();
-    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    expect(screen.queryByRole("list", { name: "For today" })).toBeNull();
   });
 
   it("shows skeletons while loading, without cards", () => {
@@ -74,7 +125,7 @@ describe("HomePage", () => {
   });
 
   it("keeps the empty state without an action", () => {
-    render(<HomePage {...base} status="empty" pending={[]} />);
-    expect(screen.queryByRole("button")).toBeNull();
+    render(<HomePage {...base} status="empty" pending={[]} suggestions={[]} />);
+    expect(screen.queryByRole("button", { name: /install/i })).toBeNull();
   });
 });
