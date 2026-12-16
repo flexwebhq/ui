@@ -6,3 +6,4 @@ export { MenuItem, type MenuItemProps } from "./MenuItem/MenuItem";
 export { Skeleton, type SkeletonProps } from "./Skeleton/Skeleton";
 export { Tab, type TabProps } from "./Tab/Tab";
 export { UserChip, initials, type UserChipProps } from "./UserChip/UserChip";
+export { UserMenu, type UserMenuCopy, type UserMenuProps } from "./UserMenu/UserMenu";

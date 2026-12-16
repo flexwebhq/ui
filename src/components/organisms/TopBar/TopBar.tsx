@@ -1,11 +1,11 @@
 import { Bell, FlaskConical, GitPullRequestDraft, ListChecks, Loader, Moon, Rocket, Sparkles, Sun, Wrench, type LucideIcon } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Site, User } from "@/fixtures/types";
 import { cn } from "@/lib/utils";
 import { Button } from "../../atoms/Button/Button";
 import { Icon } from "../../atoms/Icon/Icon";
 import { IconButton } from "../../atoms/IconButton/IconButton";
-import { UserChip } from "../../molecules/UserChip/UserChip";
+import { UserMenu } from "../../molecules/UserMenu/UserMenu";
 
 type Environment = Site["environment"];
 
@@ -41,6 +41,8 @@ export type TopBarProps = {
   user?: Pick<User, "name" | "avatarUrl">;
   /** Secondary line of the user, for example the role name. */
   detail?: string;
+  /** Classes of the user menu, for example to show it only where the rail has no avatar. */
+  userMenuClassName?: string;
   copy: TopBarCopy;
   /** Extra context chips after the built-in ones, for example the current app or record. */
   context?: ReactNode;
@@ -69,16 +71,13 @@ const chip = "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border 
  * `@xl` the chip texts hide and the icons keep their accessible names.
  */
 export function TopBar({
-  siteName, environment, pendingChanges, runningJobs, unreadNotifications, mode, agentOpen, user, detail, copy, context, leading,
+  siteName, environment, pendingChanges, runningJobs, unreadNotifications, mode, agentOpen, user, detail, userMenuClassName, copy, context, leading,
   defaultOpen = false, onAgent, onToggleMode, onChangesets, onNotifications, className,
 }: TopBarProps) {
-  const [open, setOpen] = useState(defaultOpen);
-  const menuId = useId();
   const env = envs[environment];
   const changesets = copy.changesets(pendingChanges);
   const jobs = copy.jobs(runningJobs);
   const notifications = copy.notifications(unreadNotifications);
-  const item = "flex h-9 items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-field";
   return (
     <div data-slot="top-bar" className={cn("@container w-full rounded-xl bg-surface shadow-ring", className)}>
       <div className="flex h-12 items-center gap-2 px-2">
@@ -109,38 +108,7 @@ export function TopBar({
           <IconButton icon={Bell} label={notifications} onClick={onNotifications} />
           {unreadNotifications > 0 && <span aria-hidden className="pointer-events-none absolute top-1.5 right-1.5 size-2 rounded-full bg-accent-ink ring-2 ring-surface" />}
         </span>
-        {user && (
-          <div className="relative" onKeyDown={(event) => event.key === "Escape" && setOpen(false)}>
-            <button
-              type="button"
-              aria-expanded={open}
-              aria-controls={menuId}
-              onClick={() => setOpen((value) => !value)}
-              className="inline-flex cursor-pointer items-center rounded-md p-1 hover:bg-field"
-            >
-              <UserChip name={user.name} detail={detail} avatarUrl={user.avatarUrl} className="@max-3xl:[&>span:last-child]:sr-only" />
-            </button>
-            {open && (
-              <ul id={menuId} aria-label={copy.userMenu} className="absolute right-0 z-10 mt-1 grid w-48 gap-0.5 rounded-md bg-surface p-1 shadow-soft">
-                <li>
-                  <a href="/account/profile" className={item}>
-                    {copy.profile}
-                  </a>
-                </li>
-                <li>
-                  <a href="/account/preferences" className={item}>
-                    {copy.preferences}
-                  </a>
-                </li>
-                <li>
-                  <button type="button" className={cn(item, "w-full cursor-pointer text-left")}>
-                    {copy.signOut}
-                  </button>
-                </li>
-              </ul>
-            )}
-          </div>
-        )}
+        {user && <UserMenu user={user} detail={detail} copy={copy} defaultOpen={defaultOpen} chipClassName="@max-3xl:[&>span:last-child]:sr-only" className={userMenuClassName} />}
       </div>
     </div>
   );

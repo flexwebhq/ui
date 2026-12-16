@@ -10,6 +10,7 @@ const copy: WorkspaceShellCopy = {
   menuLabel: (app) => (app ? `${app} menu` : "Menu"),
   openMenu: "Open menu",
   closeMenu: "Close menu",
+  railChrome: { workspace: "Workspace", settings: "Settings", organization: "Organization", help: "Help" },
   collapseMenu: "Collapse sidebar",
   expandMenu: "Expand sidebar",
   sidebar: { label: "Menu", loading: "Loading menu", emptyTitle: "Empty", noPermissionTitle: "No access" },
@@ -103,6 +104,17 @@ describe("WorkspaceShell", () => {
     fireEvent.click(agent);
     expect(agent.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("complementary", { name: "Agent" })).toBeTruthy();
+  });
+
+  it("puts logo, collapse, workspace links and the avatar menu in the rail", () => {
+    render(shell(all));
+    expect(screen.getByRole("img", { name: "Flexweb" })).toBeTruthy();
+    const collapse = screen.getByRole("button", { name: "Collapse sidebar" });
+    fireEvent.click(collapse);
+    expect(screen.getByRole("button", { name: "Expand sidebar" }).getAttribute("aria-expanded")).toBe("false");
+    expect(within(screen.getByRole("navigation", { name: "Workspace" })).getAllByRole("link")).toHaveLength(3);
+    // One avatar menu in the rail (desktop) and one in the top bar (mobile); CSS shows only one.
+    expect(screen.getAllByRole("button", { name: new RegExp(session.user.name) })).toHaveLength(2);
   });
 
   it("shows the banner slot and the sidebar skeleton while loading", () => {

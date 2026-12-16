@@ -10,6 +10,9 @@ import { inViewport } from "@/docs/viewports";
 import { appsFor, sessionFor, type App, type Session } from "@/fixtures";
 import { WorkspaceShell, type WorkspaceShellProps } from "./WorkspaceShell";
 
+// Content, business and people apps, separated by spacing in the rail.
+const APP_GROUPS = [["website", "pages", "forms"], ["crm", "quotes"], ["users", "account"]];
+
 type State = { status: "loading" } | { status: "error" } | { status: "data"; session: Session; apps: App[] };
 type DemoProps = {
   activeAppId?: string;
@@ -34,6 +37,7 @@ function ShellDemo({ activeAppId, environment, agentState = "closed", defaultCol
   };
   const text = useCopy({
     es: {
+      railChrome: { workspace: "Espacio de trabajo", settings: "Ajustes", organization: "Organización", help: "Ayuda" },
       rail: "Apps", tabs: "Pestañas", menu: "menú", noMenu: "Menú", openMenu: "Abrir menú", closeMenu: "Cerrar menú", collapse: "Contraer barra lateral", expand: "Expandir barra lateral",
       sidebar: { loading: "Cargando el menú", emptyTitle: "Sin entradas", noPermissionTitle: "Sin acceso", noPermissionDescription: "Tu rol no incluye esta app." },
       topBar: {
@@ -49,6 +53,7 @@ function ShellDemo({ activeAppId, environment, agentState = "closed", defaultCol
       denied: "No tienes acceso a esta app", deniedBody: "Pide a un administrador que te la asigne.", empty: "Nada que mostrar todavía", banner: "Estás en el entorno de pruebas: nada se publica.", user: "Usuario",
     },
     en: {
+      railChrome: { workspace: "Workspace", settings: "Settings", organization: "Organization", help: "Help" },
       rail: "Apps", tabs: "Tabs", menu: "menu", noMenu: "Menu", openMenu: "Open menu", closeMenu: "Close menu", collapse: "Collapse sidebar", expand: "Expand sidebar",
       sidebar: { loading: "Loading the menu", emptyTitle: "No entries", noPermissionTitle: "No access", noPermissionDescription: "Your role does not include this app." },
       topBar: {
@@ -102,6 +107,7 @@ function ShellDemo({ activeAppId, environment, agentState = "closed", defaultCol
     <WorkspaceShell
       apps={apps}
       activeAppId={activeId}
+      appGroups={APP_GROUPS}
       activeEntryId={active?.menu[0]?.id}
       tabs={tabs}
       activeTabId={`tab-${activeId}`}
@@ -120,7 +126,7 @@ function ShellDemo({ activeAppId, environment, agentState = "closed", defaultCol
       defaultDrawerOpen={defaultDrawerOpen}
       banner={banner ? <Banner>{text.banner}</Banner> : undefined}
       copy={{
-        rail: text.rail, tabs: text.tabs, menuLabel: (name) => (name ? `${name} ${text.menu}` : text.noMenu),
+        rail: text.rail, tabs: text.tabs, railChrome: text.railChrome, menuLabel: (name) => (name ? `${name} ${text.menu}` : text.noMenu),
         openMenu: text.openMenu, closeMenu: text.closeMenu, collapseMenu: text.collapse, expandMenu: text.expand,
         sidebar: { label: text.noMenu, ...text.sidebar }, topBar: text.topBar,
         agent: text.panel,
@@ -141,7 +147,7 @@ const meta = {
       description: {
         component: [
           "The workspace: the **TopBar** card (context chips: environment, pending changesets, jobs; global actions: agent, light/dark, notifications), app **Rail**, **Sidebar** of the active app, **WorkspaceTabs**, one `<main>`, **AgentPanel** and an optional banner slot. There is no bottom bar (owner direction, 2026-12-16). It lays out with container queries on its own width.",
-          "- From `@3xl` the rail is a column beside the sidebar (collapsible from the top bar; collapsed by default on tablet). Below it the rail becomes the bottom navigation and the sidebar a drawer opened from the menu button (`aria-expanded`, `aria-controls`).",
+          "- From `@3xl` the **Rail** is a full-height column: logo and the sidebar collapse button on top (collapsed by default on tablet), app icons grouped by spacing (active on grey), settings, organization, help and the avatar menu at the bottom. Below it the rail becomes the bottom navigation, the user menu moves to the top bar and the sidebar is a drawer opened from the menu button (`aria-expanded`, `aria-controls`).",
           "- **ACL rule**: the shell takes the visible `apps` and never checks permissions. Rail, sidebar and tabs all follow that list, so an app that is not in it appears nowhere; if the active app is missing the sidebar shows its no-permission state. Change the Role toolbar, or see *Without CRM*.",
           "- Data arrives through MSW (`/api/v1/session`, `/api/v1/apps`) in the toolbar language; stories cover data, loading, error, no permission, agent working, staging banner and three viewports.",
         ].join("\n"),
