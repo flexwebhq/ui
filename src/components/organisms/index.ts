@@ -1,3 +1,4 @@
+export { AgentCanvas, type AgentCanvasCopy, type AgentCanvasProps, type AgentChange } from "./AgentCanvas/AgentCanvas";
 export { AgentPanel, type AgentMessage, type AgentPanelCopy, type AgentPanelProps } from "./AgentPanel/AgentPanel";
 export { appIcon } from "./Rail/appIcon";
 export { Rail, type RailProps } from "./Rail/Rail";

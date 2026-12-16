@@ -17,14 +17,16 @@ type State = { status: "loading" } | { status: "error" } | { status: "data"; ses
 type DemoProps = {
   activeAppId?: string;
   environment?: Session["site"]["environment"];
-  agentState?: WorkspaceShellProps["agentState"];
+  agentMode?: WorkspaceShellProps["defaultAgentMode"];
+  agentWorking?: boolean;
+  canvas?: boolean;
   defaultCollapsed?: boolean;
   defaultDrawerOpen?: boolean;
   banner?: boolean;
 };
 
 // Data comes through MSW, with the toolbar language; the Role toolbar changes the apps, so the rail, sidebar and tabs change.
-function ShellDemo({ activeAppId, environment, agentState = "closed", defaultCollapsed, defaultDrawerOpen, banner }: DemoProps) {
+function ShellDemo({ activeAppId, environment, agentMode = "closed", agentWorking = false, canvas = false, defaultCollapsed, defaultDrawerOpen, banner }: DemoProps) {
   const locale = useLocale();
   const role = useRole();
   const [state, setState] = useState<State>({ status: "loading" });
@@ -49,9 +51,11 @@ function ShellDemo({ activeAppId, environment, agentState = "closed", defaultCol
       },
       panel: {
         title: "Agente", open: "Abrir el agente", shortcut: "⌘L", close: "Cerrar el agente", messages: "Mensajes", composer: "Escribe al agente", send: "Enviar", working: "El agente está trabajando…",
-        aclNote: "Uso los mismos datos que ves", newChat: "Nuevo chat", history: "Historial", modeSwitch: "Cambiar de modo", greeting: (name: string) => `Hola, ${name}`,
+        aclNote: "Uso los mismos datos que ves", newChat: "Nuevo chat", history: "Historial", modeSwitch: "Cambiar de modo", toLead: "Conversar en grande", toSide: "Agente al lado", greeting: (name: string) => `Hola, ${name}`,
         capabilities: "Puedo buscar y resumir con tus permisos.", agentLabel: "AGENTE", jumpToLatest: "Ir al último", attach: "Adjuntar", dictate: "Dictar", model: "Modelo", contextLabel: "Contexto actual", hint: "⌘L para alternar · Enter para enviar",
       },
+      canvas: { title: "Vista previa", count: (n: number) => (n === 1 ? "1 cambio propuesto" : `${n} cambios propuestos`), list: "Cambios propuestos", removed: "quitado", added: "añadido", approve: "Aprobar", discard: "Descartar" },
+      changes: [{ id: "1", label: "Monto · Señalética norte", before: "$4,000", after: "$4,800" }, { id: "2", label: "Etapa · Señalética norte", before: "Propuesta", after: "Negociación" }],
       messages: [{ id: "1", from: "user" as const, text: "Resume los tratos de la semana." }, { id: "2", from: "agent" as const, text: "Hay 3 tratos nuevos y 1 cerrado." }],
       title: "Resumen", intro: "Contenido de demostración dentro del único <main> del espacio.", loadingMain: "Cargando el espacio", errorTitle: "No se pudo cargar el espacio", errorBody: "Reintentá en unos minutos.",
       denied: "No tienes acceso a esta app", deniedBody: "Pide a un administrador que te la asigne.", empty: "Nada que mostrar todavía", banner: "Estás en el entorno de pruebas: nada se publica.", user: "Usuario",
@@ -69,9 +73,11 @@ function ShellDemo({ activeAppId, environment, agentState = "closed", defaultCol
       },
       panel: {
         title: "Agent", open: "Open the agent", shortcut: "⌘L", close: "Close the agent", messages: "Messages", composer: "Message the agent", send: "Send", working: "The agent is working…",
-        aclNote: "I use the same data you see", newChat: "New chat", history: "History", modeSwitch: "Switch mode", greeting: (name: string) => `Hi, ${name}`,
+        aclNote: "I use the same data you see", newChat: "New chat", history: "History", modeSwitch: "Switch mode", toLead: "Lead with the agent", toSide: "Agent to the side", greeting: (name: string) => `Hi, ${name}`,
         capabilities: "I can search and summarize within your permissions.", agentLabel: "AGENT", jumpToLatest: "Jump to latest", attach: "Attach", dictate: "Dictate", model: "Model", contextLabel: "Current context", hint: "⌘L to toggle · Enter to send",
       },
+      canvas: { title: "Preview", count: (n: number) => (n === 1 ? "1 proposed change" : `${n} proposed changes`), list: "Proposed changes", removed: "removed", added: "added", approve: "Approve", discard: "Discard" },
+      changes: [{ id: "1", label: "Amount · North signage", before: "$4,000", after: "$4,800" }, { id: "2", label: "Stage · North signage", before: "Proposal", after: "Negotiation" }],
       messages: [{ id: "1", from: "user" as const, text: "Summarize this week's deals." }, { id: "2", from: "agent" as const, text: "3 new deals and 1 closed." }],
       title: "Overview", intro: "Demo content inside the workspace's only <main>.", loadingMain: "Loading the workspace", errorTitle: "Could not load the workspace", errorBody: "Try again in a few minutes.",
       denied: "You have no access to this app", deniedBody: "Ask an administrator to grant it.", empty: "Nothing to show yet", banner: "You are on staging: nothing is published.", user: "User",
@@ -123,11 +129,13 @@ function ShellDemo({ activeAppId, environment, agentState = "closed", defaultCol
       userDetail={session && ROLE_NAMES[session.role][locale]}
       site={{ name: session?.site.name ?? "Flexweb", environment: env }}
       pendingChanges={2}
-      runningJobs={agentState === "working" ? 1 : 0}
+      runningJobs={agentWorking ? 1 : 0}
       unreadNotifications={3}
       mode={mode}
       onToggleMode={toggleMode}
-      agentState={agentState}
+      defaultAgentMode={agentMode}
+      agentWorking={agentWorking}
+      canvasChanges={canvas ? text.changes : undefined}
       agentMessages={text.messages}
       loading={state.status === "loading"}
       defaultCollapsed={defaultCollapsed}
@@ -137,7 +145,7 @@ function ShellDemo({ activeAppId, environment, agentState = "closed", defaultCol
         rail: text.rail, tabs: text.tabs, railChrome: text.railChrome, menuLabel: (name) => (name ? `${name} ${text.menu}` : text.noMenu),
         openMenu: text.openMenu, closeMenu: text.closeMenu, collapseMenu: text.collapse, expandMenu: text.expand,
         sidebar: { label: text.noMenu, ...text.sidebar }, topBar: text.topBar,
-        agent: text.panel,
+        agent: text.panel, canvas: text.canvas,
       }}
     >
       {main}
@@ -154,10 +162,12 @@ const meta = {
     docs: {
       description: {
         component: [
-          "The workspace: the **TopBar** card (context chips: environment, pending changesets, jobs; global actions: agent, light/dark, notifications), app **Rail**, **Sidebar** of the active app, **WorkspaceTabs**, one `<main>`, **AgentPanel** and an optional banner slot. There is no bottom bar (owner direction, 2026-12-16). It lays out with container queries on its own width.",
+          "The workspace: the **TopBar** card (context chips: environment, pending changesets, jobs; global actions: agent, light/dark, notifications), app **Rail**, **Sidebar** of the active app, **WorkspaceTabs**, one `<main>`, **AgentPanel** (with **AgentCanvas** in lead mode) and an optional banner slot. There is no bottom bar (owner direction, 2026-12-16). It lays out with container queries on its own width.",
           "- From `@3xl` the **Rail** is a full-height column: logo and the sidebar collapse button on top (collapsed by default on tablet), app icons grouped by spacing (active on grey), settings, organization, help and the avatar menu at the bottom. Below it the rail becomes the bottom navigation, the user menu moves to the top bar and the sidebar is a drawer opened from the menu button (`aria-expanded`, `aria-controls`).",
           "- **ACL rule**: the shell takes the visible `apps` and never checks permissions. Rail, sidebar and tabs all follow that list, so an app that is not in it appears nowhere; if the active app is missing the sidebar shows its no-permission state. Change the Role toolbar, or see *Without CRM*.",
-          "- Data arrives through MSW (`/api/v1/session`, `/api/v1/apps`) in the toolbar language; stories cover data, loading, error, no permission, agent working, staging banner and three viewports.",
+          "- **Agent, three modes of one conversation** (`defaultAgentMode`): *closed* is a floating \"Copiloto ⌘L\" pill; *side* is a full-height right panel that pushes the content (below `@3xl` it overlays); *lead* makes the conversation the wide left column and the app view a **canvas** on the right, where the agent's proposed changes preview as diffs (`canvasChanges`) and are approved or discarded (`onApproveChanges`, `onDiscardChanges`). The top bar button and **⌘L / Ctrl+L** toggle closed and the last open mode; the panel header button switches side and lead. The messages and the composer draft survive every switch, and `data-agent-mode` on the root tells the current mode.",
+          "- In every mode the agent only sees what the user's ACL allows; the panel header says so.",
+          "- Data arrives through MSW (`/api/v1/session`, `/api/v1/apps`) in the toolbar language; stories cover data, loading, error, no permission, agent modes, staging banner and three viewports.",
         ].join("\n"),
       },
     },
@@ -195,6 +205,11 @@ export const Failure: Story = {
   parameters: { msw: { handlers: { fixtures: [http.get("*/api/v1/*", () => new HttpResponse(null, { status: 500 }))] } } },
 };
 export const NoPermission: Story = { args: { activeAppId: "crm" }, decorators: [inViewport("desktop")], parameters: withoutCrm };
-export const AgentWorking: Story = { args: { activeAppId: "crm", agentState: "working" }, decorators: [inViewport("desktop")] };
+export const AgentClosed: Story = { args: { activeAppId: "crm", agentMode: "closed" }, decorators: [inViewport("desktop")] };
+export const AgentSide: Story = { args: { activeAppId: "crm", agentMode: "side" }, decorators: [inViewport("desktop")] };
+export const AgentLead: Story = { args: { activeAppId: "crm", agentMode: "lead", canvas: true }, decorators: [inViewport("desktop")] };
+export const AgentLeadTablet: Story = { args: { activeAppId: "crm", agentMode: "lead", canvas: true, defaultCollapsed: true }, decorators: [inViewport("tablet")] };
+export const AgentLeadMobile: Story = { args: { activeAppId: "crm", agentMode: "lead", canvas: true }, decorators: [inViewport("mobile")] };
+export const AgentWorking: Story = { args: { activeAppId: "crm", agentMode: "side", agentWorking: true }, decorators: [inViewport("desktop")] };
 export const StagingBanner: Story = { args: { activeAppId: "crm", environment: "staging", banner: true }, decorators: [inViewport("desktop")] };
 export const WithoutCRM: Story = { args: { activeAppId: "pages" }, decorators: [inViewport("desktop")], parameters: withoutCrm };
