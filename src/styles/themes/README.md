@@ -11,6 +11,21 @@ Tokens sit in two layers of the CSS cascade, declared once in `src/styles/global
 1. **`fw-theme`**: `tokens.css` (theme-independent tokens) and one file per theme family in this folder.
 2. **`fw-brand`**: `brand.css`, above every theme.
 
+## Accessibility modes
+
+A third layer, `fw-modes` (`src/styles/modes.css`, imported last in `globals.css`), sits above theme and brand. Attributes
+on `<html>`, all absent by default:
+
+| Attribute | Values | Effect |
+| --- | --- | --- |
+| `dir` | `ltr`, `rtl` | Text direction |
+| `data-text-size` | `125`, `200` | Root font size 125 % / 200 % |
+| `data-motion` | `reduce` | Forces the `prefers-reduced-motion` behavior |
+| `data-density` | `compact` | Smaller `--space` (comfortable is the default) |
+| `data-forced-colors` | `active` | Emulates `forced-colors: active`: every color token becomes a CSS system color |
+
+Real forced colors are checked in Chrome DevTools > Rendering > Emulate CSS media feature forced-colors.
+
 ## Theme and mode
 
 Theme and mode are two independent choices, written as attributes on `<html>`:

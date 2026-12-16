@@ -38,6 +38,10 @@ const THEMES = palettes(families.filter((family) => wanted.includes(family.id)))
   label: item.key,
   locales: item.family.id === DEFAULT_FAMILY ? ["es", "en"] : ["es"],
 }));
+// One extra combination, Flexweb light only: every toolbar extra on at once (RTL, 200 % text, reduced motion, compact
+// density, forced colors) so a story that breaks under any of them fails in CI.
+const EXTRAS = { dir: "rtl", textSize: "200", motion: "reduce", density: "compact", forcedColors: "active" };
+if (wanted.includes(DEFAULT_FAMILY)) THEMES.push({ theme: DEFAULT_FAMILY, mode: "light", label: `${DEFAULT_FAMILY}/light/light+extras`, locales: ["es"], extras: EXTRAS });
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png" };
 
@@ -68,7 +72,7 @@ page.on("pageerror", (error) => pageErrors.push(error.message));
 // The a11y addon runs its own axe pass after each render and shares the page's `window.axe`; wait until it is idle.
 async function analyze(target) {
   for (let attempt = 1; ; attempt++) {
-    await target.waitForFunction(() => window.axe && !window.axe._running, null, { timeout: 15_000 });
+    await target.waitForFunction(() => window.axe && !window.axe._running, null, { timeout: 60_000 });
     try {
       return await new AxeBuilder({ page: target }).include("#storybook-root").withTags(WCAG_TAGS).analyze();
     } catch (error) {
@@ -81,21 +85,28 @@ async function analyze(target) {
 const results = [];
 let failed = 0;
 for (const story of stories) {
-  for (const { theme, mode, variant, label, locales } of THEMES) {
+  for (const { theme, mode, variant, label, locales, extras } of THEMES) {
     for (const locale of locales) {
-      const globals = [`theme:${theme}`, `mode:${mode}`, ...(variant ? [`variant:${variant}`] : []), `locale:${locale}`];
+      const globals = [`theme:${theme}`, `mode:${mode}`, ...(variant ? [`variant:${variant}`] : []), `locale:${locale}`,
+        ...Object.entries(extras ?? {}).map(([name, value]) => `${name}:${value}`)];
       const url = `${base}/iframe.html?id=${story.id}&viewMode=story&globals=${globals.join(";")}`;
       pageErrors.length = 0;
       await page.goto(url);
       // Rendered, themed and localized: the decorators set data-theme, data-mode, data-variant and lang on <html>.
       await page.waitForFunction(
-        ([expectedTheme, expectedMode, expectedVariant, expectedLocale]) =>
+        ([expectedTheme, expectedMode, expectedVariant, expectedLocale, expectedExtras]) =>
           document.documentElement.dataset.theme === expectedTheme &&
           document.documentElement.dataset.mode === expectedMode &&
           (document.documentElement.dataset.variant ?? null) === expectedVariant &&
           document.documentElement.lang === expectedLocale &&
+          (!expectedExtras ||
+            (document.documentElement.dir === expectedExtras.dir &&
+              document.documentElement.dataset.textSize === expectedExtras.textSize &&
+              document.documentElement.dataset.motion === expectedExtras.motion &&
+              document.documentElement.dataset.density === expectedExtras.density &&
+              document.documentElement.dataset.forcedColors === expectedExtras.forcedColors)) &&
           document.querySelector("#storybook-root")?.childElementCount > 0,
-        [theme, mode, variant ?? null, locale],
+        [theme, mode, variant ?? null, locale, extras ?? null],
         { timeout: 15_000 },
       );
       // Closed <details> (such as the palettes of 00 Foundations/Themes) hide their content from axe: open them first.

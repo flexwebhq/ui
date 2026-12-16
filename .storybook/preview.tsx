@@ -35,6 +35,39 @@ const WithTheme: Decorator = (Story, context) => {
   return <Story />;
 };
 
+// Accessibility modes (issue #2): direction, text size, reduced motion, density and forced colors. The decorator writes
+// them as attributes on <html> (src/styles/modes.css); the default value of each removes its attribute (`dir` is always
+// set). An invalid value falls back to the default. Color vision is the a11y addon's own "Vision" tool.
+// URL globals arrive typed (`textSize:200` is the number 200), so compare as strings.
+const pick = <T extends string>(allowed: readonly T[], value: unknown): T =>
+  allowed.find((item) => item === String(value)) ?? allowed[0]!;
+const DIRECTIONS = ["ltr", "rtl"] as const;
+const TEXT_SIZES = ["100", "125", "200"] as const;
+const MOTIONS = ["full", "reduce"] as const;
+const DENSITIES = ["comfortable", "compact"] as const;
+const FORCED_COLORS = ["off", "active"] as const;
+
+const WithA11yModes: Decorator = (Story, context) => {
+  const dir = pick(DIRECTIONS, context.globals.dir);
+  const textSize = pick(TEXT_SIZES, context.globals.textSize);
+  const motion = pick(MOTIONS, context.globals.motion);
+  const density = pick(DENSITIES, context.globals.density);
+  const forcedColors = pick(FORCED_COLORS, context.globals.forcedColors);
+  useEffect(() => {
+    const root = document.documentElement;
+    const set = (name: string, value: string | undefined) => {
+      if (value) root.dataset[name] = value;
+      else delete root.dataset[name];
+    };
+    root.dir = dir;
+    set("textSize", textSize === "100" ? undefined : textSize);
+    set("motion", motion === "reduce" ? "reduce" : undefined);
+    set("density", density === "compact" ? "compact" : undefined);
+    set("forcedColors", forcedColors === "active" ? "active" : undefined);
+  }, [dir, textSize, motion, density, forcedColors]);
+  return <Story />;
+};
+
 // Phones, tablets and desktops; the toolbar rotate button swaps width and height (landscape).
 const viewport = (name: string, width: number, height: number, type: "mobile" | "tablet" | "desktop") => ({
   name,
@@ -73,7 +106,7 @@ const WithLocale: Decorator = (Story, context) => {
 };
 
 const preview: Preview = {
-  decorators: [WithTheme, WithLocale],
+  decorators: [WithTheme, WithA11yModes, WithLocale],
   globalTypes: {
     theme: {
       description: "Theme (family)",
@@ -98,6 +131,41 @@ const preview: Preview = {
     },
     // No toolbar entry: the Variant tool in manager.tsx renders it only for families with variants in the mode.
     variant: { description: "Palette variant of the theme in the current mode (empty = the mode's default)" },
+    dir: {
+      description: "Text direction",
+      toolbar: { title: "Direction", icon: "transfer", dynamicTitle: true, items: [{ value: "ltr", title: "LTR" }, { value: "rtl", title: "RTL" }] },
+    },
+    textSize: {
+      description: "Text size (WCAG 1.4.4)",
+      toolbar: {
+        title: "Text size",
+        icon: "zoom",
+        dynamicTitle: true,
+        items: [{ value: "100", title: "100 %" }, { value: "125", title: "125 %" }, { value: "200", title: "200 %" }],
+      },
+    },
+    motion: {
+      description: "Motion (Reduced forces the prefers-reduced-motion behavior)",
+      toolbar: { title: "Motion", icon: "play", dynamicTitle: true, items: [{ value: "full", title: "Full" }, { value: "reduce", title: "Reduced" }] },
+    },
+    density: {
+      description: "Density (token-driven spacing)",
+      toolbar: {
+        title: "Density",
+        icon: "ruler",
+        dynamicTitle: true,
+        items: [{ value: "comfortable", title: "Comfortable" }, { value: "compact", title: "Compact" }],
+      },
+    },
+    forcedColors: {
+      description: "Forced colors (emulates forced-colors: active)",
+      toolbar: {
+        title: "Forced colors",
+        icon: "contrast",
+        dynamicTitle: true,
+        items: [{ value: "off", title: "Off" }, { value: "active", title: "Active" }],
+      },
+    },
     locale: {
       description: "Component demo content language",
       toolbar: {
@@ -112,7 +180,17 @@ const preview: Preview = {
     },
   },
   // Stories never set `globals` (that locks the toolbar); they use `parameters.initialGlobals`.
-  initialGlobals: { locale: "es", theme: DEFAULT_THEME, mode: "light", variant: "" },
+  initialGlobals: {
+    locale: "es",
+    theme: DEFAULT_THEME,
+    mode: "light",
+    variant: "",
+    dir: "ltr",
+    textSize: "100",
+    motion: "full",
+    density: "comfortable",
+    forcedColors: "off",
+  },
   parameters: {
     options: {
       storySort: {

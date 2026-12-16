@@ -3,13 +3,16 @@
  * for sites. Components use these custom properties (directly or through the Tailwind theme in globals.css), never
  * raw color values.
  *
- * Two layers in the CSS cascade (declared in globals.css: `@layer fw-theme, fw-brand;`):
+ * Three layers in the CSS cascade (declared in globals.css: `@layer fw-theme, fw-brand;`, and `fw-modes` is imported last, so it is the last declared layer and wins):
  * 1. `fw-theme`: this file plus every theme family in themes/ (see themes/README.md and themes/themes.json). The host
  *    sets two independent attributes on <html>: `data-theme="<family>"` (default `flexweb`) and
  *    `data-mode="light|dark"` (absent = follow the operating system), plus `data-variant="<palette>"` only for a
  *    family with several palettes in one mode.
  * 2. `fw-brand`: brand.css. A company brand may override ONLY `--accent` and `--accent-ink` (and `--brand-logo`),
  *    and only when the host sets `data-brand` on <html>. It sits above every theme, so any theme family takes it.
+ * 3. `fw-modes`: modes.css, the accessibility modes. Attributes on <html> (all absent by default): `dir="rtl"`,
+ *    `data-text-size="125|200"`, `data-motion="reduce"`, `data-density="compact"` (a smaller `--space`) and
+ *    `data-forced-colors="active"` (every color token becomes a CSS system color). It sits above theme and brand.
  *
  * Tones come from beautifului.dev (panel brief v2). Contrast rules (checked by scripts/contrast.test.mjs for every
  * palette in the registry):

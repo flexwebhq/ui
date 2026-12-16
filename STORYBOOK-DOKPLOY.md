@@ -14,6 +14,13 @@ Gruvbox, Solarized, One, Kanagawa, Everforest, GitHub), the **Mode** (Light / Da
 family with several palettes in the current mode, such as Catppuccin dark: Mocha, Frappé, Macchiato), the **Content**
 language (Español / English) and the viewport. Every story must look right and pass the a11y panel in light and dark.
 
+The accessibility extras (attributes on `<html>`, `src/styles/modes.css`): **Direction** (LTR / RTL), **Text size**
+(100 % / 125 % / 200 %, WCAG 1.4.4), **Motion** (Full / Reduced: forces the `prefers-reduced-motion` behavior),
+**Density** (Comfortable / Compact: a smaller `--space`) and **Forced colors** (Off / Active: emulates
+`forced-colors: active` with CSS system colors; the real media query is checked in Chrome DevTools > Rendering >
+Emulate CSS media feature forced-colors). Color vision deficiencies come from the a11y addon's **Vision** tool in the
+toolbar (nothing disables it). Every story must keep working with each extra on.
+
 - **Content** is the language of the component demo copy only. Storybook's UI and every docs page, including the
   00 Foundations pages, are English.
 - **Viewports** (toolbar, with the rotate button for landscape): Mobile (iPhone SE 375×667, iPhone 15 393×852,
@@ -49,7 +56,7 @@ npm run test:a11y          # axe-core on every story in every palette (Flexweb a
 | Lint, typecheck and unit tests | Token contrast of all 37 palettes (25 text pairs at 4.5:1, 3 UI pairs at 3:1), registry, generated files, CI matrix list |
 | Storybook build | One static build, shared with the a11y jobs as an artifact |
 | Storybook manager loads | Opens the built Manager UI (`index.html`, not only the preview iframe) in the default state, a family with variants in light, dark and a dark variant, and every accessibility mode; fails on any page or console error or the manager's "Something went wrong" page (`npm run test:manager`, same Playwright setup as `test:a11y`) |
-| a11y (`<family>`), 12 jobs in parallel | Every story in every palette of that family; Flexweb light and dark also in both demo languages |
+| a11y (`<family>`), 12 jobs in parallel | Every story in every palette of that family; Flexweb light and dark also in both demo languages; the Flexweb job adds one extra combination, `flexweb/light/light+extras` (RTL, 200 % text, reduced motion, compact density, forced colors all on, language `es`) |
 | CI gate | Succeeds only if every job above succeeded. Branch protection requires it plus "Lint, typecheck and unit tests", so adding a family never touches the protection |
 
 Each a11y job runs at most a few hundred axe checks (Gruvbox, the largest, has 6 palettes), so the wall time stays

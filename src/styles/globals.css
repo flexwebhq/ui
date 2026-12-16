@@ -1,12 +1,15 @@
 /*
- * Entry stylesheet: Tailwind v4 plus the Flexweb tokens (layer `fw-theme`) and the brand layer (`fw-brand`). The Tailwind theme only points at the tokens in
- * tokens.css, so utilities such as `bg-surface`, `text-ink-2` or `rounded-md` always follow the active theme.
+ * Entry stylesheet: Tailwind v4 plus the Flexweb tokens (layer `fw-theme`) and the brand layer (`fw-brand`), then the accessibility modes (`fw-modes`, modes.css).
+ * Layer order, lowest to highest: fw-theme, fw-brand, Tailwind (theme, base, components, utilities), fw-modes: `fw-modes`
+ * first appears at its @import below, after Tailwind's, so it is the last declared layer and beats the others. The Tailwind
+ * theme only points at the tokens in tokens.css, so utilities such as `bg-surface`, `text-ink-2` or `rounded-md` always follow the active theme.
  */
 @layer fw-theme, fw-brand;
 @import "tailwindcss";
 @import "./tokens.css" layer(fw-theme);
 @import "./themes/index.css" layer(fw-theme);
 @import "./brand.css" layer(fw-brand);
+@import "./modes.css" layer(fw-modes);
 
 /* `dark:` follows the mode (`data-mode="dark"` on <html>), whatever the theme family. */
 @custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
