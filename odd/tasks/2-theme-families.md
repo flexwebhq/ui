@@ -175,3 +175,6 @@ S4. Small PRs (~400 authored lines, lock files and generated token data aside): 
   or a missing sidebar; CI job "Storybook manager loads", required by the CI gate. RED: the old #6 build failed 5/5;
   GREEN 5/5 on #5 and #6 builds and on :6102 after rebuilding `storybook-static`. Main
   (https://sb-flexweb-ui.alebak.dev): 5/5 ok, no manager.tsx there. lint, typecheck, `npm test` 1103/1103.
+- L8 (hilo, 2026-12-16): CI green 16/16 on #5 (run 49157609221) and #6 (run 49157788904), new "Storybook manager loads"
+  job included. RDD assess of 84283a0..HEAD: high (`shell_source` in ci.yml), review due; the native review run timed
+  out (alebak727 overloaded), not retried. From now on heavy steps go through `hilo run --` (coordinator, 2026-12-16).
