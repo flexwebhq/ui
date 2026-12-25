@@ -1,10 +1,12 @@
 export { AgentCanvas, type AgentCanvasCopy, type AgentCanvasProps, type AgentChange } from "./AgentCanvas/AgentCanvas";
 export { AgentPanel, type AgentMessage, type AgentPanelCopy, type AgentPanelProps } from "./AgentPanel/AgentPanel";
 export { DashboardCard, type DashboardCardCopy, type DashboardCardProps } from "./DashboardCard/DashboardCard";
+export { DataTable, type DataTableColumn, type DataTableCopy, type DataTableProps } from "./DataTable/DataTable";
+export { MetricCard, type MetricCardAction, type MetricCardProps } from "./MetricCard/MetricCard";
+export { PermissionMatrix, setCell, type CellState, type PermissionMatrixCopy, type PermissionMatrixProps } from "./PermissionMatrix/PermissionMatrix";
 export { appIcon } from "./Rail/appIcon";
 export { Rail, type RailProps } from "./Rail/Rail";
 export { Sidebar, type SidebarCopy, type SidebarProps } from "./Sidebar/Sidebar";
+export { TableCard, type TableCardCopy, type TableCardProps, type TableColumn, type TableSegment, type TableSort } from "./TableCard/TableCard";
 export { TopBar, type TopBarCopy, type TopBarProps } from "./TopBar/TopBar";
 export { WorkspaceTabs, visibleTabs, type WorkspaceTab, type WorkspaceTabsProps } from "./WorkspaceTabs/WorkspaceTabs";
-export { MetricCard, type MetricCardAction, type MetricCardProps } from "./MetricCard/MetricCard";
-export { TableCard, type TableCardCopy, type TableCardProps, type TableColumn, type TableSegment, type TableSort } from "./TableCard/TableCard";
