@@ -34,6 +34,8 @@ const groups: { title: string; tokens: Token[] }[] = [
       { name: "ok-bg", description: "Success background." },
       { name: "bad", description: "Error, removals." },
       { name: "bad-bg", description: "Error background." },
+      { name: "warn", description: "Warnings and pending states." },
+      { name: "warn-bg", description: "Warning background." },
     ],
   },
 ];
@@ -48,6 +50,7 @@ const pairs: [string, string][] = [
   ["on-accent", "accent-ink"],
   ["ok", "ok-bg"],
   ["bad", "bad-bg"],
+  ["warn", "warn-bg"],
 ];
 
 function ColorTokens() {

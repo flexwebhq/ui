@@ -5,26 +5,66 @@ import registry from "../src/styles/themes/themes.json";
 import "../src/styles/globals.css";
 import "./docs-theme.css";
 
-// Theme and mode are two independent choices (S8). Theme = the family, from the registry
-// (src/styles/themes/themes.json), so issue #2 only adds token sets. Mode = light or dark, always both (S2). The
-// decorator writes them as `data-theme` and `data-mode` on <html>, the same switch the panel and sites use.
-// `data-variant` (a family's extra palettes in one mode) is part of the token contract; its toolbar control comes with
-// the first family that has variants (#2), so it is cleared here.
+// Theme, mode and variant (issue #2). Theme = the family, from the registry (src/styles/themes/themes.json). Mode =
+// light or dark, always both. Variant = one of the family's extra palettes in that mode; its toolbar control
+// (.storybook/manager.tsx) appears only for families that have them. The decorator writes them as `data-theme`,
+// `data-mode` and `data-variant` on <html>, the same switch the panel and sites use. A variant that is not listed for
+// the current family and mode, or is the mode's default palette, sets no `data-variant`.
 const MODES = ["light", "dark"] as const;
 type Mode = (typeof MODES)[number];
 const DEFAULT_THEME = registry[0]?.id ?? "flexweb";
 const toTheme = (value: unknown) => (registry.some((family) => family.id === value) ? (value as string) : DEFAULT_THEME);
 const toMode = (value: unknown): Mode => (MODES.includes(value as Mode) ? (value as Mode) : "light");
+const toVariant = (theme: string, mode: Mode, value: unknown) => {
+  const palettes = registry.find((family) => family.id === theme)?.modes[mode] ?? [];
+  const index = palettes.findIndex((palette) => palette.id === value);
+  return index > 0 ? (value as string) : undefined;
+};
 
 const WithTheme: Decorator = (Story, context) => {
   const theme = toTheme(context.globals.theme);
   const mode = toMode(context.globals.mode);
+  const variant = toVariant(theme, mode, context.globals.variant);
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = theme;
     root.dataset.mode = mode;
-    delete root.dataset.variant;
-  }, [theme, mode]);
+    if (variant) root.dataset.variant = variant;
+    else delete root.dataset.variant;
+  }, [theme, mode, variant]);
+  return <Story />;
+};
+
+// Accessibility modes (issue #2): direction, text size, reduced motion, density and forced colors. The decorator writes
+// them as attributes on <html> (src/styles/modes.css); the default value of each removes its attribute (`dir` is always
+// set). An invalid value falls back to the default. Color vision is the a11y addon's own "Vision" tool.
+// URL globals arrive typed (`textSize:200` is the number 200), so compare as strings.
+const pick = <T extends string>(allowed: readonly T[], value: unknown): T =>
+  allowed.find((item) => item === String(value)) ?? allowed[0]!;
+const DIRECTIONS = ["ltr", "rtl"] as const;
+const TEXT_SIZES = ["100", "125", "200"] as const;
+const MOTIONS = ["full", "reduce"] as const;
+const DENSITIES = ["comfortable", "compact"] as const;
+const FORCED_COLORS = ["off", "active"] as const;
+
+const WithA11yModes: Decorator = (Story, context) => {
+  const dir = pick(DIRECTIONS, context.globals.dir);
+  const textSize = pick(TEXT_SIZES, context.globals.textSize);
+  const motion = pick(MOTIONS, context.globals.motion);
+  const density = pick(DENSITIES, context.globals.density);
+  const forcedColors = pick(FORCED_COLORS, context.globals.forcedColors);
+  useEffect(() => {
+    const root = document.documentElement;
+    const set = (name: string, value: string | undefined) => {
+      if (value) root.dataset[name] = value;
+      else delete root.dataset[name];
+    };
+    root.dir = dir;
+    set("textSize", textSize === "100" ? undefined : textSize);
+    set("motion", motion === "reduce" ? "reduce" : undefined);
+    set("density", density === "compact" ? "compact" : undefined);
+    set("forcedColors", forcedColors === "active" ? "active" : undefined);
+  }, [dir, textSize, motion, density, forcedColors]);
   return <Story />;
 };
 
@@ -66,7 +106,7 @@ const WithLocale: Decorator = (Story, context) => {
 };
 
 const preview: Preview = {
-  decorators: [WithTheme, WithLocale],
+  decorators: [WithTheme, WithA11yModes, WithLocale],
   globalTypes: {
     theme: {
       description: "Theme (family)",
@@ -89,6 +129,43 @@ const preview: Preview = {
         ],
       },
     },
+    // No toolbar entry: the Variant tool in manager.tsx renders it only for families with variants in the mode.
+    variant: { description: "Palette variant of the theme in the current mode (empty = the mode's default)" },
+    dir: {
+      description: "Text direction",
+      toolbar: { title: "Direction", icon: "transfer", dynamicTitle: true, items: [{ value: "ltr", title: "LTR" }, { value: "rtl", title: "RTL" }] },
+    },
+    textSize: {
+      description: "Text size (WCAG 1.4.4)",
+      toolbar: {
+        title: "Text size",
+        icon: "zoom",
+        dynamicTitle: true,
+        items: [{ value: "100", title: "100 %" }, { value: "125", title: "125 %" }, { value: "200", title: "200 %" }],
+      },
+    },
+    motion: {
+      description: "Motion (Reduced forces the prefers-reduced-motion behavior)",
+      toolbar: { title: "Motion", icon: "play", dynamicTitle: true, items: [{ value: "full", title: "Full" }, { value: "reduce", title: "Reduced" }] },
+    },
+    density: {
+      description: "Density (token-driven spacing)",
+      toolbar: {
+        title: "Density",
+        icon: "ruler",
+        dynamicTitle: true,
+        items: [{ value: "comfortable", title: "Comfortable" }, { value: "compact", title: "Compact" }],
+      },
+    },
+    forcedColors: {
+      description: "Forced colors (emulates forced-colors: active)",
+      toolbar: {
+        title: "Forced colors",
+        icon: "contrast",
+        dynamicTitle: true,
+        items: [{ value: "off", title: "Off" }, { value: "active", title: "Active" }],
+      },
+    },
     locale: {
       description: "Component demo content language",
       toolbar: {
@@ -103,7 +180,17 @@ const preview: Preview = {
     },
   },
   // Stories never set `globals` (that locks the toolbar); they use `parameters.initialGlobals`.
-  initialGlobals: { locale: "es", theme: DEFAULT_THEME, mode: "light" },
+  initialGlobals: {
+    locale: "es",
+    theme: DEFAULT_THEME,
+    mode: "light",
+    variant: "",
+    dir: "ltr",
+    textSize: "100",
+    motion: "full",
+    density: "comfortable",
+    forcedColors: "off",
+  },
   parameters: {
     options: {
       storySort: {

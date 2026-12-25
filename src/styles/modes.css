@@ -1,0 +1,77 @@
+/*
+ * Accessibility modes: product features (the panel can offer them later) driven by attributes on <html>. This file
+ * is the `fw-modes` layer, the last declared layer in globals.css, so it beats every theme family, the brand layer
+ * and Tailwind's base. An absent attribute means the default (the operating system's preference where one exists).
+ *
+ * | Attribute                       | Effect                                                         |
+ * | ------------------------------- | -------------------------------------------------------------- |
+ * | `dir="ltr|rtl"`                 | Text direction (native HTML, no CSS here)                      |
+ * | `data-text-size="125|200"`      | Root font size 125% / 200% (WCAG 1.4.4); absent = 100%         |
+ * | `data-motion="reduce"`          | Forces the `prefers-reduced-motion` behavior; absent = the OS  |
+ * | `data-density="compact"`        | Tighter spacing base; absent = comfortable                     |
+ * | `data-forced-colors="active"`   | Emulates `forced-colors: active` with CSS system colors        |
+ *
+ * Color vision deficiencies are simulated in Storybook by @storybook/addon-a11y (toolbar "Vision"); nothing here
+ * disables it. A page cannot toggle the real `forced-colors` media query: check the real thing with Chrome
+ * DevTools > Rendering > Emulate CSS media feature forced-colors.
+ */
+
+:root[data-text-size="125"] {
+  font-size: 125%;
+}
+
+:root[data-text-size="200"] {
+  font-size: 200%;
+}
+
+:root[data-motion="reduce"] {
+  --duration: 0s;
+}
+
+/* The same overrides as the `prefers-reduced-motion` block in globals.css, forced on. */
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-density="compact"] {
+  --space: 0.1875rem;
+  --line-normal: 1.4;
+}
+
+/* Every semantic color token becomes a system color; `color-scheme` stays the theme's. */
+:root[data-forced-colors="active"] {
+  --page: Canvas;
+  --canvas: Canvas;
+  --surface: Canvas;
+  --inset: Canvas;
+  --hover: Canvas;
+  --hover-2: Canvas;
+  --field: Canvas;
+  --line: CanvasText;
+
+  --ink: CanvasText;
+  --ink-2: CanvasText;
+  --ink-3: GrayText;
+
+  --theme-accent: LinkText;
+  --theme-accent-ink: LinkText;
+  --accent: LinkText;
+  --accent-ink: LinkText;
+  --on-accent: Canvas;
+  --accent-bg: Canvas;
+
+  --ok: CanvasText;
+  --ok-bg: Canvas;
+  --bad: CanvasText;
+  --bad-bg: Canvas;
+  --warn: CanvasText;
+  --warn-bg: Canvas;
+
+  --ring: 0 0 0 1px CanvasText;
+  --shadow: none;
+}
