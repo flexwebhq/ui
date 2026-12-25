@@ -166,7 +166,7 @@ export function WorkspaceShell({
           </div>
           <div className={cn("flex min-w-0 flex-col", lead ? "flex-1 @3xl:order-2 @3xl:flex-[2]" : "flex-1 @3xl:order-1")}>
             <WorkspaceTabs tabs={tabs} apps={apps} activeTabId={activeTabId} label={copy.tabs} />
-            <main className="min-h-0 flex-1 overflow-auto">
+            <main tabIndex={0} className="min-h-0 flex-1 overflow-auto">
               <AgentCanvas copy={copy.canvas} bare={!lead} changes={canvasChanges} onApprove={onApproveChanges} onDiscard={onDiscardChanges}>
                 {children}
               </AgentCanvas>

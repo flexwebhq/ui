@@ -37,7 +37,7 @@ export function AgentMessages({ messages, copy, onSuggestion, defaultScrolledUp 
   };
   return (
     <div className="relative min-h-40 flex-1">
-      <ul ref={list} aria-label={copy.messages} onScroll={onScroll} className="absolute inset-0 grid content-start gap-4 overflow-y-auto p-3">
+      <ul ref={list} aria-label={copy.messages} tabIndex={0} onScroll={onScroll} className="absolute inset-0 grid content-start gap-4 overflow-y-auto p-3">
         {messages.map((m) =>
           m.from === "user" ? (
             <li key={m.id} data-from="user" className="max-w-[85%] justify-self-end rounded-lg bg-field px-3 py-2 text-sm text-ink">
