@@ -7,6 +7,9 @@ export { FormField, type FieldControlProps, type FormFieldProps } from "./FormFi
 export { MenuItem, type MenuItemProps } from "./MenuItem/MenuItem";
 export { OtpInput, type OtpInputProps } from "./OtpInput/OtpInput";
 export { PasswordInput, type PasswordInputProps } from "./PasswordInput/PasswordInput";
+export { PendingItem, type PendingItemProps } from "./PendingItem/PendingItem";
+export { RoleBadge, type RoleBadgeProps } from "./RoleBadge/RoleBadge";
+export { SectionHeader, type SectionHeaderProps } from "./SectionHeader/SectionHeader";
 export { Skeleton, type SkeletonProps } from "./Skeleton/Skeleton";
 export { Tab, type TabProps } from "./Tab/Tab";
 export { UserChip, initials, type UserChipProps } from "./UserChip/UserChip";

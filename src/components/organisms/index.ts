@@ -1,5 +1,6 @@
 export { AgentCanvas, type AgentCanvasCopy, type AgentCanvasProps, type AgentChange } from "./AgentCanvas/AgentCanvas";
 export { AgentPanel, type AgentMessage, type AgentPanelCopy, type AgentPanelProps } from "./AgentPanel/AgentPanel";
+export { DashboardCard, type DashboardCardCopy, type DashboardCardProps } from "./DashboardCard/DashboardCard";
 export { appIcon } from "./Rail/appIcon";
 export { Rail, type RailProps } from "./Rail/Rail";
 export { Sidebar, type SidebarCopy, type SidebarProps } from "./Sidebar/Sidebar";
