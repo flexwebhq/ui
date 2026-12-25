@@ -2,7 +2,9 @@
 import { getResponse, type RequestHandler } from "msw";
 import { vi } from "vitest";
 
-export function answerWith(handlers: Record<string, RequestHandler[]>) {
+export function answerWith(msw: unknown) {
+  // `parameters.msw` of a composed story; typed `MswParameter | undefined` once msw-storybook-addon's CSF augmentation applies.
+  const handlers = (msw as { handlers?: Record<string, RequestHandler[]> } | undefined)?.handlers ?? {};
   const all = Object.values(handlers).flat();
   vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(new URL(String(input instanceof Request ? input.url : input), "http://localhost"), init);

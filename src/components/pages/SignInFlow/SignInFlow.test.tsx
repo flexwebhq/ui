@@ -9,7 +9,9 @@ import * as stories from "./SignInFlow.stories";
 const { Flow } = composeStories(stories);
 
 // The story's own MSW handlers answer fetch, as in Storybook (msw/node does not see happy-dom's fetch).
-function answerWith(handlers: Record<string, RequestHandler[]>) {
+function answerWith(msw: unknown) {
+  // `parameters.msw` of a composed story; typed `MswParameter | undefined` once msw-storybook-addon's CSF augmentation applies.
+  const handlers = (msw as { handlers?: Record<string, RequestHandler[]> } | undefined)?.handlers ?? {};
   const all = Object.values(handlers).flat();
   vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(new URL(String(input instanceof Request ? input.url : input), "http://localhost"), init);
@@ -18,7 +20,7 @@ function answerWith(handlers: Record<string, RequestHandler[]>) {
 }
 
 describe("Sign-in flow", () => {
-  beforeEach(() => answerWith(Flow.parameters.msw.handlers));
+  beforeEach(() => answerWith(Flow.parameters.msw));
   afterEach(() => {
     vi.unstubAllGlobals();
     document.body.innerHTML = "";

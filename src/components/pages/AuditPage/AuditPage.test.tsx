@@ -7,7 +7,7 @@ import * as stories from "./AuditPage.stories";
 const { Data } = composeStories(stories);
 
 describe("Audit", () => {
-  beforeEach(() => answerWith(Data.parameters.msw.handlers));
+  beforeEach(() => answerWith(Data.parameters.msw));
   afterEach(() => {
     vi.unstubAllGlobals();
     document.body.innerHTML = "";

@@ -10,7 +10,7 @@ const { EditAndExplain, Data, NoPermission, Failure } = composeStories(stories);
 describe("Permission editor", () => {
   beforeEach(() => {
     resetAccessFixtures();
-    answerWith(Data.parameters.msw.handlers);
+    answerWith(Data.parameters.msw);
   });
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -35,14 +35,14 @@ describe("Permission editor", () => {
   });
 
   it("shows no permission instead of the matrix to a salesperson", async () => {
-    answerWith(NoPermission.parameters.msw.handlers);
+    answerWith(NoPermission.parameters.msw);
     render(<NoPermission />);
     expect(await screen.findByRole("heading", { level: 1, name: "No tienes permiso para ver esta página" })).toBeTruthy();
     expect(screen.queryByRole("table")).toBeNull();
   });
 
   it("shows the error state when the API fails", async () => {
-    answerWith(Failure.parameters.msw.handlers);
+    answerWith(Failure.parameters.msw);
     render(<Failure />);
     expect(await screen.findByText("No se pudo cargar el rol")).toBeTruthy();
   });

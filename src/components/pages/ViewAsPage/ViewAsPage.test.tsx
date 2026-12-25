@@ -13,7 +13,7 @@ const owned = (...owners: string[]) => CLIENTS.filter((client) => owners.include
 describe("View as", () => {
   beforeEach(() => {
     resetAccessFixtures();
-    answerWith(ReasonDialog.parameters.msw.handlers);
+    answerWith(ReasonDialog.parameters.msw);
   });
   afterEach(() => {
     vi.unstubAllGlobals();

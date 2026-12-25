@@ -10,7 +10,7 @@ const { InviteAssignViewAs } = composeStories(stories);
 describe("Users and access flow", () => {
   beforeEach(() => {
     resetAccessFixtures();
-    answerWith(InviteAssignViewAs.parameters.msw.handlers);
+    answerWith(InviteAssignViewAs.parameters.msw);
   });
   afterEach(() => {
     vi.unstubAllGlobals();

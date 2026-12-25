@@ -7,7 +7,7 @@ import * as stories from "./RecordGroupsPage.stories";
 const { Data, Empty } = composeStories(stories);
 
 describe("Record groups", () => {
-  beforeEach(() => answerWith(Data.parameters.msw.handlers));
+  beforeEach(() => answerWith(Data.parameters.msw));
   afterEach(() => {
     vi.unstubAllGlobals();
     document.body.innerHTML = "";
@@ -29,7 +29,7 @@ describe("Record groups", () => {
   });
 
   it("shows the empty state", async () => {
-    answerWith(Empty.parameters.msw.handlers);
+    answerWith(Empty.parameters.msw);
     render(<Empty />);
     expect(await screen.findByRole("heading", { name: "Todavía no hay grupos de registros" })).toBeTruthy();
   });
