@@ -90,7 +90,7 @@ export function DataTable<T>({ label, columns, rows, rowId, rowLabel, copy, defa
           <div className="ml-auto flex gap-2">{bulkActions(chosen)}</div>
         </div>
       )}
-      <div className="overflow-x-auto rounded-md bg-surface shadow-ring">
+      <div role="region" aria-label={label} tabIndex={0} className="overflow-x-auto rounded-md bg-surface shadow-ring">
         <table aria-label={label} className="w-full border-collapse text-sm text-ink">
           <thead>
             <tr className="border-b border-line bg-inset text-left text-xs text-ink-2">

@@ -123,7 +123,7 @@ export function TableCard<T>({
           </div>
         )}
       </div>
-      <div className="min-w-0 overflow-x-auto">
+      <div role="region" aria-labelledby={titleId} tabIndex={0} className="min-w-0 overflow-x-auto">
         <table aria-labelledby={titleId} className="w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-line">

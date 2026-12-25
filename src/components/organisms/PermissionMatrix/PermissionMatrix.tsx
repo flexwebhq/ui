@@ -97,7 +97,7 @@ export function PermissionMatrix({ resources, actions, grants, onGrantsChange, g
   return (
     <div data-slot="permission-matrix" className={cn("grid gap-4", className)}>
       <Text size="sm" tone="muted">{copy.legend}</Text>
-      <div className="overflow-x-auto rounded-md bg-surface shadow-ring">
+      <div role="region" aria-label={copy.label} tabIndex={0} className="overflow-x-auto rounded-md bg-surface shadow-ring">
         <table aria-label={copy.label} className="w-full min-w-[46rem] border-collapse text-sm text-ink">
           <thead>
             <tr className="border-b border-line bg-inset text-left text-xs text-ink-2">

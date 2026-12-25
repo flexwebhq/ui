@@ -67,7 +67,7 @@ export function AgentCanvas({ children, copy, changes = [], bare = false, onAppr
           ))}
         </ul>
       )}
-      <div className="min-h-0 flex-1 overflow-auto">{children}</div>
+      <div tabIndex={0} className="min-h-0 flex-1 overflow-auto">{children}</div>
     </section>
   );
 }

@@ -38,9 +38,10 @@ export const toolbarViewports = {
 };
 
 export function ViewportFrame({ preset, children }: { preset: ViewportPreset; children: ReactNode }) {
-  const { width, height } = VIEWPORT_PRESETS[preset];
+  const { width, height, name } = VIEWPORT_PRESETS[preset];
+  // Keyboard-scrollable (axe scrollable-region-focusable): with large text sizes the content overflows the frame.
   return (
-    <div data-viewport={preset} className="@container overflow-auto bg-page shadow-ring" style={{ width: `${width}px`, height: `${height}px` }}>
+    <div data-viewport={preset} role="region" aria-label={name} tabIndex={0} className="@container overflow-auto bg-page shadow-ring" style={{ width: `${width}px`, height: `${height}px` }}>
       {children}
     </div>
   );
