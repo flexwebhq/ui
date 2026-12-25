@@ -1,9 +1,14 @@
 import type { Decorator, Preview } from "@storybook/react-vite";
+import { mswLoader } from "msw-storybook-addon/csf3";
 import { useEffect } from "react";
 import { LocaleContext, toLocale } from "../src/docs/locale";
+import { ROLE_NAMES, RoleContext, toRole } from "../src/docs/role";
+import { toolbarViewports } from "../src/docs/viewports";
+import { ROLES, fixtureHandlers, setFixtureRole } from "../src/fixtures";
 import registry from "../src/styles/themes/themes.json";
 import "../src/styles/globals.css";
 import "./docs-theme.css";
+import { setupMsw } from "./msw";
 
 // Theme, mode and variant (issue #2). Theme = the family, from the registry (src/styles/themes/themes.json). Mode =
 // light or dark, always both. Variant = one of the family's extra palettes in that mode; its toolbar control
@@ -68,30 +73,6 @@ const WithA11yModes: Decorator = (Story, context) => {
   return <Story />;
 };
 
-// Phones, tablets and desktops; the toolbar rotate button swaps width and height (landscape).
-const viewport = (name: string, width: number, height: number, type: "mobile" | "tablet" | "desktop") => ({
-  name,
-  styles: { width: `${width}px`, height: `${height}px` },
-  type,
-});
-const viewports = {
-  "mobile-iphone-se": viewport("Mobile · iPhone SE (375×667)", 375, 667, "mobile"),
-  "mobile-iphone-15": viewport("Mobile · iPhone 15 (393×852)", 393, 852, "mobile"),
-  "mobile-iphone-15-pro-max": viewport("Mobile · iPhone 15 Pro Max (430×932)", 430, 932, "mobile"),
-  "mobile-pixel-8": viewport("Mobile · Pixel 8 (412×915)", 412, 915, "mobile"),
-  "mobile-galaxy-s24": viewport("Mobile · Galaxy S24 (360×780)", 360, 780, "mobile"),
-  "tablet-ipad-mini": viewport("Tablet · iPad Mini (768×1024)", 768, 1024, "tablet"),
-  "tablet-ipad-air": viewport("Tablet · iPad Air (820×1180)", 820, 1180, "tablet"),
-  "tablet-ipad-pro-12-9": viewport('Tablet · iPad Pro 12.9" (1024×1366)', 1024, 1366, "tablet"),
-  "tablet-galaxy-tab-s9": viewport("Tablet · Galaxy Tab S9 (800×1280)", 800, 1280, "tablet"),
-  "desktop-1280x800": viewport("Desktop · 1280×800", 1280, 800, "desktop"),
-  "desktop-1366x768": viewport("Desktop · 1366×768", 1366, 768, "desktop"),
-  "desktop-1440x900": viewport("Desktop · 1440×900", 1440, 900, "desktop"),
-  "desktop-1536x864": viewport("Desktop · 1536×864", 1536, 864, "desktop"),
-  "desktop-1920x1080": viewport("Desktop · 1920×1080", 1920, 1080, "desktop"),
-  "desktop-2560x1440": viewport("Desktop · 2560×1440", 2560, 1440, "desktop"),
-};
-
 // Demo copy of the components in Spanish and English (content only, never the Storybook UI or docs); <html lang> follows the toolbar so screen readers and axe see the right language.
 const WithLocale: Decorator = (Story, context) => {
   const locale = toLocale(context.globals.locale);
@@ -105,8 +86,21 @@ const WithLocale: Decorator = (Story, context) => {
   );
 };
 
+// The demo role feeds the fixtures: the MSW handlers answer with its session and apps, and `useRole()` reads it.
+const WithRole: Decorator = (Story, context) => {
+  const role = toRole(context.globals.role);
+  setFixtureRole(role);
+  return (
+    <RoleContext.Provider value={role}>
+      <Story />
+    </RoleContext.Provider>
+  );
+};
+
 const preview: Preview = {
-  decorators: [WithTheme, WithA11yModes, WithLocale],
+  decorators: [WithTheme, WithA11yModes, WithLocale, WithRole],
+  // Mock Service Worker (public/mockServiceWorker.js, or a fetch wrapper over plain http; see msw.ts).
+  loaders: [mswLoader(setupMsw)],
   globalTypes: {
     theme: {
       description: "Theme (family)",
@@ -178,6 +172,15 @@ const preview: Preview = {
         ],
       },
     },
+    role: {
+      description: "Demo role: the fixtures answer with its session, permissions and apps",
+      toolbar: {
+        title: "Role",
+        icon: "user",
+        dynamicTitle: true,
+        items: ROLES.map((role) => ({ value: role, title: ROLE_NAMES[role].en })),
+      },
+    },
   },
   // Stories never set `globals` (that locks the toolbar); they use `parameters.initialGlobals`.
   initialGlobals: {
@@ -190,6 +193,7 @@ const preview: Preview = {
     motion: "full",
     density: "comfortable",
     forcedColors: "off",
+    role: "site-admin",
   },
   parameters: {
     options: {
@@ -202,7 +206,9 @@ const preview: Preview = {
     // The a11y panel reports violations as errors; scripts/a11y.mjs enforces them in CI for every theme family in light and dark.
     a11y: { test: "error" },
     backgrounds: { disable: true },
-    viewport: { options: viewports },
+    viewport: { options: toolbarViewports },
+    // Keyed handlers: a story replaces `fixtures` (or adds its own keys) in `parameters.msw.handlers`.
+    msw: { handlers: { fixtures: fixtureHandlers } },
   },
 };
 

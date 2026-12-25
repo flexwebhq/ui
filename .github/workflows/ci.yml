@@ -27,7 +27,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - name: Token contrast (WCAG AA, light and dark)
+      - name: Unit tests (token contrast, story conventions, components and fixtures)
         run: npm test
 
   storybook:

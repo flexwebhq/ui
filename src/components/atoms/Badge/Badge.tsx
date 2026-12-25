@@ -12,15 +12,29 @@ export const badgeVariants = cva(
         ok: "bg-ok-bg text-ok",
         bad: "bg-bad-bg text-bad",
         solid: "rounded-full bg-accent-ink text-on-accent",
+        /** A category: outlined, uppercase. */
+        outline: "border border-line bg-transparent uppercase tracking-wide text-ink-2",
       },
     },
     defaultVariants: { tone: "neutral" },
   },
 );
 
-export type BadgeProps = ComponentProps<"span"> & VariantProps<typeof badgeVariants>;
+export type BadgeProps = ComponentProps<"span"> &
+  VariantProps<typeof badgeVariants> & {
+    /** A leading dot in the text color, for a status. */
+    dot?: boolean;
+  };
 
-/** A short status or count. Keep it to one or two words; color is never the only signal. */
-export function Badge({ className, tone, ...props }: BadgeProps) {
-  return <span data-slot="badge" className={cn(badgeVariants({ tone }), className)} {...props} />;
+/**
+ * A short status or count. Keep it to one or two words; color is never the only signal. Conventions: a category is
+ * `tone="outline"`; a status is a filled tone with `dot`.
+ */
+export function Badge({ className, tone, dot = false, children, ...props }: BadgeProps) {
+  return (
+    <span data-slot="badge" className={cn(badgeVariants({ tone }), className)} {...props}>
+      {dot && <span aria-hidden data-slot="badge-dot" className="size-1.5 shrink-0 rounded-full bg-current" />}
+      {children}
+    </span>
+  );
 }
